@@ -24,6 +24,13 @@
             <property name="title" translatable="yes">Reduce motion</property>
           </object>
         </child>
+        <child>
+          <!-- muSE: text and text-sized spacing; Rust fills the sizes. -->
+          <object class="AdwComboRow" id="interface_size_row">
+            <property name="title" translatable="yes">Interface size</property>
+            <property name="subtitle" translatable="yes">Text and the spacing around it</property>
+          </object>
+        </child>
       </object>
     </child>
     <child>

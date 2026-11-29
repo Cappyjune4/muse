@@ -254,6 +254,8 @@ fn connect_startup_configuration(app: &adw::Application, options: Rc<RefCell<App
         if cfg!(target_os = "macos") {
             use_desktop_text_resolution(&settings);
         }
+        // muSE: the chosen Interface size, from the resolution set above.
+        super::interface_size::apply(&settings);
         if let Some(layout) = layout {
             settings.set_gtk_decoration_layout(Some(layout));
         }

@@ -2,6 +2,7 @@
 //! Pages and the persistent player live in their own modules.
 
 mod application;
+pub(crate) mod interface_size;
 pub(crate) mod player;
 pub(crate) mod shell;
 

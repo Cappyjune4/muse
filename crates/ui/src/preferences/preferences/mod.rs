@@ -1056,6 +1056,7 @@ fn general_page(
         fit_covers_row: adw::SwitchRow,
         language_row: adw::ComboRow,
         reduce_motion: adw::SwitchRow,
+        interface_size_row: adw::ComboRow,
         starting_page_row: adw::ComboRow,
         window_group: adw::PreferencesGroup,
         activity_overview_row: adw::ActionRow,
@@ -1104,6 +1105,20 @@ fn general_page(
         |settings| &mut settings.application.split_featured_artists,
         |_| {},
     );
+    // muSE: Interface size, kept for this computer and applied at once.
+    {
+        use crate::shell::interface_size::{SIZES, choose, chosen, label};
+        let labels: Vec<String> = SIZES.iter().map(|size| label(*size)).collect();
+        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+        interface_size_row.set_model(Some(&gtk::StringList::new(&labels)));
+        let current = SIZES.iter().position(|size| *size == chosen()).unwrap_or(0);
+        interface_size_row.set_selected(current as u32);
+        interface_size_row.connect_selected_notify(|row| {
+            if let Some(size) = SIZES.get(row.selected() as usize) {
+                choose(*size);
+            }
+        });
+    }
     let motion_shell = Rc::clone(shell);
     shell.settings.bind_switch(
         &reduce_motion,

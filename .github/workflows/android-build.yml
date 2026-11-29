@@ -7,6 +7,11 @@ on:
         description: Git ref to build
         required: true
         default: master
+      # muSE: a signed APK to install, from any branch, with the key in this repository's secrets.
+      signed:
+        description: Build a signed APK to download
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       ref:
@@ -132,11 +137,11 @@ jobs:
         run: cargo run --locked -p xtask -- android clippy
 
       - name: Check optimized Android release
-        if: matrix.check == 'build' && github.event_name == 'workflow_dispatch' && inputs.release_tag == ''
+        if: matrix.check == 'build' && github.event_name == 'workflow_dispatch' && inputs.release_tag == '' && !inputs.signed
         run: android/gradlew -p android assembleStableRelease lintStableRelease
 
       - name: Build signed Android release
-        if: matrix.check == 'build' && inputs.release_tag != ''
+        if: matrix.check == 'build' && (inputs.release_tag != '' || inputs.signed)
         env:
           KEYSTORE_BASE64: ${{ secrets.RUFIN_ANDROID_KEYSTORE_BASE64 }}
           RUFIN_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.RUFIN_ANDROID_KEYSTORE_PASSWORD }}
@@ -153,10 +158,10 @@ jobs:
           done
 
       - name: Upload workflow artifact
-        if: matrix.check == 'build' && inputs.release_tag != ''
+        if: matrix.check == 'build' && (inputs.release_tag != '' || inputs.signed)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Rufin-android-apks
+          name: muSE-android-apks
           path: .local/artifacts/Rufin-android-*.apk
           if-no-files-found: error
           retention-days: 7
