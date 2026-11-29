@@ -557,18 +557,26 @@ impl PodcastOwner {
         if save.is_empty() {
             return;
         }
-        // muSE Sync hears at once of a pause, a stop or a finish, and within 20 s otherwise.
+        // muSE Sync hears at once of a pause, a stop or a finish, and within 20 s otherwise. Pages
+        // redraw only for those: a routine save while playing changes nothing they show enough
+        // to redraw them for, and doing so every 10 s made them flicker.
+        let mut redraw = false;
         for (key, position, duration, now) in save {
             let (position, duration) = (
                 i64::try_from(position).unwrap_or(i64::MAX),
                 i64::try_from(duration).unwrap_or(0),
             );
             match self.store.save_position(&key, position, duration) {
-                Ok(saved) => self.sync_progress_changed(&key, now || saved.played),
+                Ok(saved) => {
+                    redraw |= now || saved.played;
+                    self.sync_progress_changed(&key, now || saved.played);
+                }
                 Err(error) => warn!(%error, "could not save the podcast position"),
             }
         }
-        self.changed();
+        if redraw {
+            self.changed();
+        }
     }
 }
 

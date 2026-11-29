@@ -315,14 +315,23 @@ impl PodcastOwner {
         let Ok(_pulling) = self.sync.pulling.try_lock() else {
             return;
         };
-        match self.sync_pull().await {
-            Ok(()) => self.sync.say("Synced just now"),
+        // Pages redraw only when the sync brought something or its status reads differently:
+        // a read every 2 minutes that finds nothing new must not redraw them.
+        let said = lock(&self.sync.message).clone();
+        let brought = match self.sync_pull().await {
+            Ok(brought) => {
+                self.sync.say("Synced just now");
+                brought
+            }
             Err(error) => {
                 warn!(%error, "muSE Sync failed");
                 self.sync.say(format!("Couldn't sync: {error}"));
+                false
             }
+        };
+        if brought || *lock(&self.sync.message) != said {
+            self.changed();
         }
-        self.changed();
     }
 
     async fn sync_push(self: &Arc<Self>) {
@@ -387,7 +396,8 @@ impl PodcastOwner {
         client.push_follows(&follows).await.map(|_| ()).map_err(|error| error.to_string())
     }
 
-    async fn sync_pull(self: &Arc<Self>) -> Result<(), String> {
+    /// Whether anything here changed for it.
+    async fn sync_pull(self: &Arc<Self>) -> Result<bool, String> {
         self.sync_push_pending().await?;
         let authorization = self.sync.authorization().await?;
         let server = self.sync.server();
@@ -402,6 +412,7 @@ impl PodcastOwner {
 
         // Places: whatever is newer than here. These are no change of this device's to send.
         let newer = sync::newer_progress(&self.store.all_progress(), &state.progress);
+        let mut brought = !newer.is_empty();
         if !newer.is_empty() {
             self.store.apply_remote(&newer).map_err(|error| error.to_string())?;
         }
@@ -428,6 +439,7 @@ impl PodcastOwner {
                     artwork_binding: crate::podcasts::picture(&art),
                 };
                 *lock(&self.sync.offer) = Some((remote, offer));
+                brought = true;
             }
         }
 
@@ -441,6 +453,7 @@ impl PodcastOwner {
                         warn!(%error, feed = %follow.feed_url, "could not follow a show from muSE Sync");
                         continue;
                     }
+                    brought = true;
                     follow
                 }
                 FollowChange::Unfollow(feed_url) => {
@@ -448,6 +461,7 @@ impl PodcastOwner {
                         warn!(%error, "could not drop a show from muSE Sync");
                         continue;
                     }
+                    brought = true;
                     state
                         .subs
                         .iter()
@@ -494,7 +508,7 @@ impl PodcastOwner {
             self.sync_push_pending().await?;
             self.sync.keep(|kept| kept.seeded = true);
         }
-        Ok(())
+        Ok(brought)
     }
 }
 
