@@ -167,6 +167,12 @@ pub fn share(
                 )
                 .await
                 .map_err(string_error),
+            // muSE: a Jellyfin item shares as a muSE link, which opens in muSE on a phone or
+            // desktop signed in to the same server, rather than in Jellyfin's web client.
+            Link::WebClient if source.source_kind() == Some(SourceKind::Jellyfin) => {
+                crate::muse_links::link(&kind, &object_id)
+                    .ok_or_else(|| msgid("This item has no link to share").to_string())
+            }
             Link::WebClient => source
                 .detail_web_url(&kind, &object_id)
                 .map_err(string_error),

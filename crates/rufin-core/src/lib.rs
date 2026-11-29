@@ -16,6 +16,7 @@ pub mod downloads;
 mod features;
 mod loudness;
 pub mod mix;
+pub mod muse_links;
 pub mod paths;
 pub mod playback;
 pub mod presence;

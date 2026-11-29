@@ -5079,6 +5079,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "muse-links"
+version = "0.20.0"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "serde_json",
+ "sha2 0.11.1",
+]
+
+[[package]]
 name = "n0-dns-resolver"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7303,6 +7313,7 @@ dependencies = [
  "lyrics",
  "md-5 0.11.0",
  "metadata-lookup",
+ "muse-links",
  "names",
  "notify",
  "playback",

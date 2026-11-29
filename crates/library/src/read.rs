@@ -1587,6 +1587,23 @@ impl Catalog {
         self.items(&[uri]).pop().flatten()
     }
 
+    /// The playlist a source lists under `object`, its own id for it. (muSE: opening a share
+    /// link to a server playlist.)
+    pub fn source_playlist(&self, source: &SourceId, object: &str) -> Option<PlaylistKey> {
+        let snapshot = self.snapshot();
+        let known = snapshot
+            .sources
+            .values()
+            .find(|known| known.object == source.as_str())?;
+        let slot = snapshot.source_slot(known.key)?;
+        snapshot
+            .playlists
+            .iter()
+            .map(|(_, record)| record)
+            .find(|record| record.source == slot && snapshot.text(record.object) == object)
+            .map(|record| PlaylistKey::from_raw(record.key))
+    }
+
     /// Collection URIs' items, in the order asked, with one pass over each family they name.
     pub fn items(&self, uris: &[&str]) -> Vec<Option<Item>> {
         let snapshot = self.snapshot();

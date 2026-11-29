@@ -64,6 +64,18 @@ impl AndroidLibrary {
             .map_err(|failure| error(localization::tr(&failure)))
     }
 
+    /// muSE: the page a muSE share link opens, from whichever Jellyfin source holds its item.
+    pub async fn open_muse_link(
+        &self,
+        url: String,
+    ) -> Result<rufin_core::muse_links::MuseLinkOpened, AndroidError> {
+        rufin_core::muse_links::open(&self.source, url)
+            .recv()
+            .await
+            .map_err(error)?
+            .map_err(|failure| error(localization::tr(&failure)))
+    }
+
     pub async fn download_target(
         &self,
         route: Option<Route>,

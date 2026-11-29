@@ -35,6 +35,11 @@ pub(crate) fn install_window_actions(shell: &Rc<Shell>) {
         move || shell.open_activity(None)
     });
     install_source_menu_actions(shell);
+    // muSE: open a share link from the clipboard.
+    add_window_action(shell, "open-muse-link", &["<Control><Shift>v"], {
+        let shell = Rc::clone(shell);
+        move || shell.paste_muse_link()
+    });
     add_window_action(shell, "import-playlist", &[], {
         let shell = Rc::clone(shell);
         move || shell.import_playlist_dialog()

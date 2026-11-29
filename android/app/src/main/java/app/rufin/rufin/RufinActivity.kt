@@ -64,14 +64,22 @@ class RufinActivity : ComponentActivity() {
         connection.room.offer(link.toString())
     }
 
+    /** muSE: a share link opened the app: its album, artist or playlist shows. */
+    private fun openMuseLink(intent: Intent?) {
+        val link = intent?.takeIf { it.action == Intent.ACTION_VIEW }?.data
+            ?.takeIf { it.scheme == "https" && it.host == "apps.cappy-june.com" && it.path.orEmpty().startsWith("/s/") } ?: return
+        connection.browse.openMuseLink(link.toString())
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         offerRoom(intent)
+        openMuseLink(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) offerRoom(intent)
+        if (savedInstanceState == null) { offerRoom(intent); openMuseLink(intent) }
         val model = connection
         setContent {
             val measureFrames = BuildConfig.DEBUG || model.debugLogging

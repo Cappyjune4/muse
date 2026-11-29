@@ -1,0 +1,19 @@
+[package]
+name = "muse-links"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "muSE share links (https://apps.cappy-june.com/s/...), read and written as muSE's phone and desktop apps make them."
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64.workspace = true
+flate2.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

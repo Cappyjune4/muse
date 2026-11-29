@@ -456,6 +456,13 @@ pub async fn build(
             let Some(shell) = weak.upgrade() else {
                 break;
             };
+            // muSE: a share link shows its item.
+            let (links, files): (Vec<_>, Vec<_>) = files.into_iter().partition(|file| {
+                rufin_core::muse_links::is_muse_link(&file.uri())
+            });
+            if let Some(link) = links.last() {
+                shell.open_muse_link(link.uri().to_string());
+            }
             // A room's invite link asks whether to join; everything else is music to play.
             let (invites, files): (Vec<_>, Vec<_>) = files
                 .into_iter()

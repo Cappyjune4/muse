@@ -6,6 +6,7 @@ mod diagnostics;
 mod drop_import;
 pub(crate) mod layout;
 pub(crate) mod navigation;
+mod muse_links;
 mod topbar;
 use std::cell::Cell;
 use std::rc::Rc;

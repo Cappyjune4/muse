@@ -400,6 +400,13 @@ internal class BrowseConnection(private val connection: RufinConnection, private
     fun movePins(pins: List<SidebarPin>, target: SidebarPin) = connection.runAction {
         withContext(Dispatchers.IO) { pins.forEach { library?.reorderPin(it, target) } }
     }
+    /** muSE: shows the album, artist or playlist a muSE share link names, once the library is ready
+     *  (a link can arrive before it is, when it starts the app). */
+    fun openMuseLink(url: String) = connection.runAction {
+        val bridge = snapshotFlow { library }.filterNotNull().first()
+        val opened = withContext(Dispatchers.IO) { bridge.openMuseLink(url) }
+        openRoute(opened.route, "")
+    }
     /** Share: sends the link to [target] on its server through the system share sheet. */
     fun share(context: Context, target: ShareTarget, options: ShareOptions) = connection.runAction {
         val url = library?.share(target, options) ?: return@runAction

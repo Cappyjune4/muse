@@ -69,6 +69,14 @@
                 <data android:scheme="https" android:host="rufin.app" android:path="/room" />
                 <data android:path="/room/" />
             </intent-filter>
+            <!-- muSE share links (https://apps.cappy-june.com/s/album/...). Android checks
+                 apps.cappy-june.com/.well-known/assetlinks.json lists this app's signing key. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="apps.cappy-june.com" android:pathPrefix="/s/" />
+            </intent-filter>
         </activity-alias>
         <activity android:name=".StorageRestartActivity" android:exported="false"
             android:process=":restart" android:excludeFromRecents="true"

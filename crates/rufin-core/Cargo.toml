@@ -15,6 +15,7 @@ bindings = ["dep:uniffi", "playback/bindings", "lyrics/bindings", "sources/bindi
 
 [dependencies]
 names.workspace = true
+muse-links.workspace = true
 uniffi = { workspace = true, optional = true }
 rufin-connect.workspace = true
 age.workspace = true
