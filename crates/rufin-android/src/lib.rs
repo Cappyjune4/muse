@@ -23,6 +23,8 @@ mod playlists;
 #[cfg(target_os = "android")]
 mod preferences;
 #[cfg(target_os = "android")]
+mod podcasts;
+#[cfg(target_os = "android")]
 mod radio;
 #[cfg(target_os = "android")]
 mod storage;

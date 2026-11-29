@@ -323,7 +323,7 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
     val detailState = rememberSaveableStateHolder()
     // The Radio page reads core's stations, not a View's rows: it has no BrowsePage.
     val rootPages = browse.routes.filter { route ->
-        route.id != "Search" && route.route !is Route.Radio && (route.id == browse.rootId || browse.configuredRoutes.any { it.id == route.id })
+        route.id != "Search" && route.route !is Route.Radio && route.route !is Route.Podcasts && (route.id == browse.rootId || browse.configuredRoutes.any { it.id == route.id })
     }.associate { route -> key(route.id) {
         val options = remember(route.id) { browse.optionsFor(route.id) }
         val location = remember(route.id, route.route) { BrowseLocation(route.route, route.title, options) }
@@ -922,7 +922,7 @@ private fun RootContent(model: RufinConnection, browse: BrowseConnection, player
         PageLoading(shape = if (root == "Home") app.rufin.rufin.ui.PageShape.Home else app.rufin.rufin.ui.PageShape.Rows)
         return
     }
-    if (model.sources?.sources?.isEmpty() == true && root !in listOf("History", "Playlists", "SmartPlaylists", "Radio")) {
+    if (model.sources?.sources?.isEmpty() == true && root !in listOf("History", "Playlists", "SmartPlaylists", "Radio", "Podcasts")) {
         Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             RufinIcon("rufin-library-symbolic", null, Modifier.size(48.dp))
             Text(translate("No sources configured"), Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
@@ -935,6 +935,8 @@ private fun RootContent(model: RufinConnection, browse: BrowseConnection, player
         val location = remember(route.id, route.route) { BrowseLocation(route.route, route.title, options) }
         routeState.SaveableStateProvider(route.id) {
             if (route.route is Route.Radio) RadioContent(model, player, radio, options.filter) { options.filter = "" }
+            // muSE
+            else if (route.route is Route.Podcasts) app.rufin.rufin.podcasts.PodcastsContent(model, player)
             else if (beside) BrowsePageContent(model, browse, player, location, options, shown, onMenu, onPlaylist, {}, owner = pages[route.id],
                 visible = !browse.detail, onOpen = { item -> if (item.row.route != null) browse.chooseRoot(browse.rootId); browse.open(item) })
             else BrowsePageContent(model, browse, player, location, options, shown, onMenu, onPlaylist, {}, owner = pages[route.id])
@@ -1014,7 +1016,9 @@ private fun DetailPane(model: RufinConnection, browse: BrowseConnection, player:
                 CompositionLocalProvider(LocalRowSwipes provides true, LocalOverlayBarHeight provides barHeight,
                     LocalDetailBand provides bandColor, LocalFinding provides state.finding,
                     LocalOpenFind provides { state.finding = true }) {
-                    BrowsePageContent(model, browse, player, location, location.options, active, onMenu, onPlaylist, {}, owner = page)
+                    // muSE: a show's page reads podcasts, not the Catalog.
+                    (location.route as? Route.PodcastShow)?.let { app.rufin.rufin.podcasts.PodcastShowContent(model, player, it.v1) }
+                        ?: BrowsePageContent(model, browse, player, location, location.options, active, onMenu, onPlaylist, {}, owner = page)
                 }
             }
         }

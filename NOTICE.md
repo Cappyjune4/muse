@@ -24,3 +24,9 @@ Made by Cappy June. Files muSE adds or changes say so at the top.
     them): Share on a Jellyfin item makes one, and opening one, from the command line, "Open
     with", Ctrl+Shift+V on the desktop or a tapped link on Android, shows its album, artist or
     playlist (`crates/muse-links`, `crates/rufin-core/src/muse_links.rs`).
+  - Podcasts (`crates/podcasts`, `crates/rufin-core/src/podcasts.rs`, the Podcasts pages on the
+    desktop and Android): follow shows by search (Apple Podcasts, fyyd), feed address or OPML
+    import; play episodes through the player from where you left off; continue listening and
+    latest episodes; OPML export; episodes stay out of listening history and scrobbles. The
+    model matches earlier muSE apps (episode keys `feedUrl|guid`, played within the last
+    minute or 97%) for muSE Sync. Podcast share links open the show's page.

@@ -383,6 +383,10 @@ impl AndroidRuntime {
     pub fn radio(&self) -> Arc<crate::radio::AndroidRadio> {
         Arc::new(crate::radio::AndroidRadio::new(&self.products))
     }
+    /// muSE: Podcasts.
+    pub fn podcasts(&self) -> Arc<crate::podcasts::AndroidPodcasts> {
+        Arc::new(crate::podcasts::AndroidPodcasts::new(&self.products))
+    }
 }
 
 impl AndroidRuntime {
