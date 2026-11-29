@@ -418,8 +418,8 @@ impl PodcastOwner {
             ..TrackReference::default()
         };
         item.metadata.title = episode.title.clone();
+        // The show is the "artist"; no album, or players show the show's name twice.
         item.metadata.artist = show.title.clone();
-        item.metadata.album = show.title.clone();
         item.metadata.duration_millis = episode.duration_ms;
         let provenance = QueueProvenance::Context {
             context_id: format!("podcast:{}", show.feed_url).into(),

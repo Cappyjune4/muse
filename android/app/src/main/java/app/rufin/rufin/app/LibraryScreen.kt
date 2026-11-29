@@ -257,6 +257,7 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
     var mix by rememberSaveable { mutableStateOf(false) }
     var sleepTimer by rememberSaveable { mutableStateOf(false) }
     val radio = remember { RadioState() }
+    val podcasts = remember { app.rufin.rufin.podcasts.PodcastsState() }
     var menu by remember { mutableStateOf<BrowseItem?>(null) }
     // The playing track's menu from the player, with the player's row on top.
     var playerMenu by remember { mutableStateOf<BrowseItem?>(null) }
@@ -569,6 +570,11 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
                     PlayerIconButton("rufin-list-add-symbolic", "Add Station", { radio.adding = true })
                     PlayerIconButton("rufin-sliders-2-symbolic", "Customize display", { radio.customizing = true })
                 }
+                // muSE: Podcasts has nothing to sort either: Find a show, Check for new episodes, and More.
+                else if (browse.section == AppSection.Browse && rootRoute?.route is Route.Podcasts)
+                    app.rufin.rufin.podcasts.PodcastsBarButtons(podcasts) { icon, label, onClick, selected ->
+                        PlayerIconButton(icon, label, onClick, selected = selected)
+                    }
                 // Beside an opened page the bar is still its list's.
                 else if (browse.section == AppSection.Browse) PlayerIconButton("rufin-filter-symbolic", "Customize",
                     { sortPage = if (split) rootPage else browse.visiblePage; sort = true })
@@ -595,7 +601,7 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
                 // Each side of a transition shows the root it was composed for.
                 val rootContent: @Composable (String, Boolean) -> Unit = { root, shown ->
                     CompositionLocalProvider(LocalOverlayBarHeight provides if (root == "Home") barHeight else 0.dp) {
-                        RootContent(model, browse, player, radio, root, rootPages, routeState, split, shown && !fullPlayer,
+                        RootContent(model, browse, player, radio, podcasts, root, rootPages, routeState, split, shown && !fullPlayer,
                             onMenu = { menu = it }, onPlaylist = { playlist = it }, onAddSource = { editSourceId = null; sources = true })
                     }
                 }
@@ -912,7 +918,8 @@ private fun BarSearchField(value: String, change: (String) -> Unit, placeholder:
 
 /** A route's own page: Home, or one the sidebar or the Library page opened. */
 @Composable
-private fun RootContent(model: RufinConnection, browse: BrowseConnection, player: PlayerConnection, radio: RadioState, root: String,
+private fun RootContent(model: RufinConnection, browse: BrowseConnection, player: PlayerConnection, radio: RadioState,
+    podcasts: app.rufin.rufin.podcasts.PodcastsState, root: String,
     pages: Map<String, BrowsePage>, routeState: androidx.compose.runtime.saveable.SaveableStateHolder,
     /** The list of a split view: a row opens its page beside the list, in place of the page open there. */
     beside: Boolean, active: Boolean,
@@ -936,7 +943,7 @@ private fun RootContent(model: RufinConnection, browse: BrowseConnection, player
         routeState.SaveableStateProvider(route.id) {
             if (route.route is Route.Radio) RadioContent(model, player, radio, options.filter) { options.filter = "" }
             // muSE
-            else if (route.route is Route.Podcasts) app.rufin.rufin.podcasts.PodcastsContent(model, player)
+            else if (route.route is Route.Podcasts) app.rufin.rufin.podcasts.PodcastsContent(model, player, podcasts)
             else if (beside) BrowsePageContent(model, browse, player, location, options, shown, onMenu, onPlaylist, {}, owner = pages[route.id],
                 visible = !browse.detail, onOpen = { item -> if (item.row.route != null) browse.chooseRoot(browse.rootId); browse.open(item) })
             else BrowsePageContent(model, browse, player, location, options, shown, onMenu, onPlaylist, {}, owner = pages[route.id])
