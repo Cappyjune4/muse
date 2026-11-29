@@ -24,6 +24,7 @@ mod named_collections;
 mod named_detail;
 mod playlist_detail;
 mod playlist_entries;
+mod podcasts;
 mod radio;
 pub(crate) use radio::{play_station, station_cover};
 mod route_shell;

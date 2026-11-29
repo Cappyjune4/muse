@@ -182,6 +182,23 @@ fn encode(value: &str) -> String {
     utf8_percent_encode(value, NON_ALPHANUMERIC).to_string()
 }
 
+/// muSE: the fragment that marks a queue row as a podcast episode.
+const PODCAST_FRAGMENT: &str = "muse-podcast=";
+
+/// muSE: the address a podcast episode plays as: its audio, with the episode's key in the
+/// fragment, which no server is sent. It marks the row as an episode, which keeps it out of
+/// listening history and scrobbles, and names the episode whose place to keep.
+pub fn podcast_media_uri(audio_url: &str, episode_key: &str) -> String {
+    let audio = audio_url.split('#').next().unwrap_or(audio_url);
+    format!("{audio}#{PODCAST_FRAGMENT}{}", encode(episode_key))
+}
+
+/// muSE: the episode key a podcast row's address holds; None for any other row.
+pub fn podcast_episode_key(media_uri: &str) -> Option<String> {
+    let (_, fragment) = media_uri.rsplit_once('#')?;
+    decode(fragment.strip_prefix(PODCAST_FRAGMENT)?)
+}
+
 fn decode(value: &str) -> Option<String> {
     percent_decode_str(value)
         .decode_utf8()
@@ -251,6 +268,16 @@ integer_key!(LocalAccessFileKey);
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn podcast_rows_carry_their_episode_key() {
+        let key = "https://feeds.example/show.xml|https://cdn.example/1.mp3#t=5";
+        let uri = podcast_media_uri("https://cdn.example/1.mp3?a=1#old", key);
+        assert!(uri.starts_with("https://cdn.example/1.mp3?a=1#muse-podcast="));
+        assert_eq!(podcast_episode_key(&uri).as_deref(), Some(key));
+        assert_eq!(podcast_episode_key("https://cdn.example/1.mp3"), None);
+        assert_eq!(podcast_episode_key("https://cdn.example/1.mp3#t=5"), None);
+    }
 
     #[test]
     fn source_identity_round_trips_percent_encoded_components() {

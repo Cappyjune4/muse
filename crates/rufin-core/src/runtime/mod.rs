@@ -37,6 +37,8 @@ pub struct ProductHandles {
     pub source: SourceHandle,
     pub downloads: crate::downloads::Downloads,
     pub playback: std::sync::Arc<crate::playback::PlaybackOwner>,
+    /// muSE: the shows you follow and your place in their episodes.
+    pub podcasts: Arc<crate::podcasts::PodcastOwner>,
     pub artwork: artwork::Artwork,
     pub lyrics: crate::lyrics::LyricsHandle,
     pub release_updates: ReleaseUpdateHandle,

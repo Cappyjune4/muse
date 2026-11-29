@@ -7332,6 +7332,7 @@ dependencies = [
  "notify",
  "playback",
  "playback-cast",
+ "podcasts",
  "pulldown-cmark",
  "reqwest 0.13.5",
  "resvg",

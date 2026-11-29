@@ -858,6 +858,8 @@ impl SourceOwner {
             }
             // The Radio page reads `stations::page`; it has no rows of the Catalog.
             Route::Radio => (None, Plan::Missing),
+            // muSE: the Podcasts pages read `podcasts::PodcastOwner`; no rows of the Catalog.
+            Route::Podcasts | Route::PodcastShow(_) => (None, Plan::Missing),
         };
         Ok((header, plan, None))
     }

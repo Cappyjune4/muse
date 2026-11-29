@@ -593,6 +593,16 @@ impl Shell {
             });
             return;
         }
+        // muSE: the Podcasts pages read podcasts, not the Catalog.
+        if matches!(route, Route::Podcasts | Route::PodcastShow(_)) {
+            self.cancel_root_order_read();
+            let shown = route.clone();
+            self.replace_mounted_route(route, selected, render_started, move |catalog| match shown {
+                Route::PodcastShow(feed) => catalog.podcast_show_route(feed),
+                _ => catalog.podcasts_route(),
+            });
+            return;
+        }
         let options = self.route_options(&route);
         self.queue_collection_route(route, selected, options, false, render_started);
     }

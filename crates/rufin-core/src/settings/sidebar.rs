@@ -24,13 +24,15 @@ pub enum SidebarRouteItem {
     SmartPlaylists,
     History,
     Radio,
+    /// muSE: the shows you follow.
+    Podcasts,
 }
 impl SidebarRouteItem {
     pub fn from_stable_id(stable_id: &str) -> Option<Self> {
         serde_json::from_value(serde_json::Value::String(stable_id.to_owned())).ok()
     }
 
-    pub fn all() -> [Self; 14] {
+    pub fn all() -> [Self; 15] {
         [
             Self::Home,
             Self::Search,
@@ -42,6 +44,7 @@ impl SidebarRouteItem {
             Self::Genres,
             Self::Moods,
             Self::Radio,
+            Self::Podcasts,
             Self::History,
             Self::Folders,
             Self::Playlists,

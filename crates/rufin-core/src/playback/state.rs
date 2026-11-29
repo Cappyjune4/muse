@@ -281,7 +281,11 @@ impl RunContext {
 
     /// The listen of this run; a run nothing was heard of records none.
     fn listen(&self, skipped: bool) -> Option<library::ListenWrite> {
-        if self.audible_millis == 0 || self.live {
+        // muSE: a podcast episode keeps its own place and is no listen of music.
+        if self.audible_millis == 0
+            || self.live
+            || library::podcast_episode_key(&self.row.track.media_uri).is_some()
+        {
             return None;
         }
         let track = &self.row.track;

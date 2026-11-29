@@ -1558,6 +1558,9 @@ impl crate::player::PlayerUi {
         };
         if current.live.is_some() {
             self.navigate(Route::Radio);
+        } else if let Some(key) = library::podcast_episode_key(&current.row.track.media_uri) {
+            // muSE: an episode's "album" is its show.
+            self.navigate(Route::PodcastShow(rufin_core::podcasts::feed_of(&key).to_owned()));
         } else if let Some(album) = &current.row.track.links.album_media_uri {
             self.navigate(Route::AlbumDetail(album.clone()));
         }

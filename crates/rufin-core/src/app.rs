@@ -213,6 +213,12 @@ where
         start_backend,
     );
     playback.start();
+    // muSE: podcasts follow the player to keep each episode's place.
+    let podcasts = crate::podcasts::PodcastOwner::new(
+        &paths.data_dir().join("podcasts"),
+        Arc::clone(&playback),
+        runtime.clone(),
+    );
     crate::presence::follow(&runtime, &settings, &playback);
     let scrobbling = ScrobblingOwner::new(
         settings.clone(),
@@ -300,6 +306,7 @@ where
             downloads: source.downloads().clone(),
             source: source_handle,
             playback,
+            podcasts,
             artwork,
             lyrics: lyrics.handle(),
             release_updates,

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- muSE: Podcasts, a microphone drawn like Rufin's other symbolic icons. -->
+  <path d="M 6 3.5 C 6 2.39543056, 6.89543056 1.5, 8 1.5 C 9.10456944 1.5, 10 2.39543056, 10 3.5 L 10 7.5 C 10 8.60456944, 9.10456944 9.5, 8 9.5 C 6.89543056 9.5, 6 8.60456944, 6 7.5 Z M 3.5 7.5 C 3.5 9.98528137, 5.51471863 12, 8 12 C 10.4852814 12, 12.5 9.98528137, 12.5 7.5 M 8 12 L 8 14.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="rgb(0,0,0)" fill="none" class="foreground-stroke transparent-fill" />
+</svg>

@@ -271,6 +271,9 @@ impl CatalogUi {
             Route::Home => self.home_route(std::sync::Arc::clone(&read.view)),
             Route::Search => return self.search_route(),
             Route::Radio => return self.radio_route(),
+            // muSE
+            Route::Podcasts => return self.podcasts_route(),
+            Route::PodcastShow(feed) => return self.podcast_show_route(feed.clone()),
         };
         mounted.with_view(view)
     }

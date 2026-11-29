@@ -2059,6 +2059,7 @@ fn sidebar_route_css_class(item: rufin_core::settings::SidebarRouteItem) -> &'st
         SidebarRouteItem::Playlists => "nav-route-playlists",
         SidebarRouteItem::SmartPlaylists => "nav-route-smart-playlists",
         SidebarRouteItem::Radio => "nav-route-radio",
+        SidebarRouteItem::Podcasts => "nav-route-podcasts",
     }
 }
 

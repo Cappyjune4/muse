@@ -73,6 +73,10 @@ pub enum Route {
     },
     /// Radio stations.
     Radio,
+    /// muSE: Podcasts: continue listening, the latest episodes and the shows you follow.
+    Podcasts,
+    /// muSE: a show and its episodes, by its feed address.
+    PodcastShow(String),
 }
 
 impl Route {
@@ -233,6 +237,7 @@ impl SidebarRouteDescriptor {
             SidebarRouteItem::Playlists => SidebarRouteDescriptor::new("Playlists", msgid("Playlists"), "rufin-playlists-symbolic", None, Route::Playlists),
             SidebarRouteItem::SmartPlaylists => SidebarRouteDescriptor::new("SmartPlaylists", msgid("Smart Playlists"), "rufin-smart-playlists-symbolic", None, Route::SmartPlaylists),
             SidebarRouteItem::Radio => SidebarRouteDescriptor::new("Radio", msgid("Radio"), "rufin-radio-station-symbolic", None, Route::Radio),
+            SidebarRouteItem::Podcasts => SidebarRouteDescriptor::new("Podcasts", msgid("Podcasts"), "rufin-podcast-symbolic", None, Route::Podcasts),
         }
     }
 
