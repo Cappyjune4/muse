@@ -30,3 +30,7 @@ Made by Cappy June. Files muSE adds or changes say so at the top.
     latest episodes; OPML export; episodes stay out of listening history and scrobbles. The
     model matches earlier muSE apps (episode keys `feedUrl|guid`, played within the last
     minute or 97%) for muSE Sync. Podcast share links open the show's page.
+  - The Android app's look: a Podcasts tab and tab icons in muSE's colours; muSE's fonts (Google
+    Sans Flex, XMind NeverMind and Lexend, each under the SIL Open Font License 1.1, texts in
+    `android/app/src/main/assets/licenses`), chosen in Settings > Theme with Pure black; episode
+    skip buttons in the player.
