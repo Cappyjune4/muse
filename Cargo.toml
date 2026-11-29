@@ -29,6 +29,7 @@ localization = { path = "crates/localization" }
 lyrics = { path = "crates/lyrics" }
 metadata-lookup = { path = "crates/metadata-lookup" }
 muse-links = { path = "crates/muse-links" }
+podcasts = { path = "crates/podcasts" }
 names = { path = "crates/names" }
 playback = { path = "crates/playback" }
 playback-cast = { path = "crates/playback-cast" }
