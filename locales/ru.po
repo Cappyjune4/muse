@@ -859,6 +859,9 @@ msgstr "Токен-носитель"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "Битовая глубина"
 
@@ -1144,6 +1147,11 @@ msgstr "Столбцы"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Объединить текст песни и визуализатор"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Настраиваемые диапазоны"
 
 msgid "Comment text"
 msgstr "Текст комментария"
@@ -2752,6 +2760,16 @@ msgstr "Нормализация громкости"
 msgid "Low shelf"
 msgstr "Низкая полка"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Развернуть текст песни и визуализатор"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Развернуть текст песни и визуализатор"
+
 msgid "Lyrics background opacity"
 msgstr "Прозрачность фона текста песни"
 
@@ -4205,6 +4223,9 @@ msgstr "Rufin нужен локальный доступ к {path}"
 msgid "Rule actions"
 msgstr "Действия с правилами"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4317,6 +4338,11 @@ msgstr "Поиск текстов песен"
 msgid "Search MusicBrainz"
 msgstr "Поиск в MusicBrainz"
 
+#, fuzzy
+#| msgid "Search Again"
+msgid "Search and commands"
+msgstr "Повторить поиск"
+
 msgid "Search artwork"
 msgstr "Поиск обложки"
 
@@ -4325,6 +4351,11 @@ msgstr "Искать по AcoustID"
 
 msgid "Search current folder"
 msgstr "Поиск в текущей папке"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "Нет результатов для запроса \"{query}\""
 
 msgid "Search genres"
 msgstr "Поиск по жанрам"
@@ -5310,6 +5341,9 @@ msgstr "Недоступно"
 
 msgid "Unavailable"
 msgstr "Недоступно"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Отменить"

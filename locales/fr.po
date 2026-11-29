@@ -841,6 +841,9 @@ msgstr "Jeton Bearer"
 msgid "Behavior"
 msgstr "Comportement"
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "Résolution en bits"
 
@@ -1121,6 +1124,11 @@ msgstr "Colonnes"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Combiner les paroles et le visualiseur"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Bandes personnalisées"
 
 msgid "Comment text"
 msgstr "Texte de commentaire"
@@ -2651,6 +2659,16 @@ msgstr "Normalisation du volume sonore"
 msgid "Low shelf"
 msgstr "Filtre en plateau bas"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Développer les paroles et le visualiseur"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Développer les paroles et le visualiseur"
+
 msgid "Lyrics background opacity"
 msgstr "Opacité de l’arrière-plan des paroles"
 
@@ -4041,6 +4059,9 @@ msgstr "Rufin a besoin d’un accès local à {path}"
 msgid "Rule actions"
 msgstr "Actions des règles"
 
+msgid "Run"
+msgstr ""
+
 msgid "Running in the background"
 msgstr "Exécution en arrière-plan"
 
@@ -4147,6 +4168,11 @@ msgstr "Rechercher les paroles"
 msgid "Search MusicBrainz"
 msgstr "Rechercher sur MusicBrainz"
 
+#, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "Rechercher des stations"
+
 msgid "Search artwork"
 msgstr "Rechercher l’illustration"
 
@@ -4155,6 +4181,11 @@ msgstr "Rechercher par AcoustID"
 
 msgid "Search current folder"
 msgstr "Rechercher dans le dossier actuel"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "Aucun résultat pour « {query} »"
 
 msgid "Search genres"
 msgstr "Rechercher des genres"
@@ -5072,6 +5103,9 @@ msgstr "Sortie indisponible"
 
 msgid "Unavailable"
 msgstr "Indisponible"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Annuler"

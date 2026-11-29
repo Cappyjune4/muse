@@ -866,6 +866,9 @@ msgstr "Token Bearer"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr ""
 
@@ -1198,6 +1201,11 @@ msgstr "Colonne"
 
 msgid "Combine lyrics and visualizer"
 msgstr ""
+
+#, fuzzy
+#| msgid "Custom"
+msgid "Commands"
+msgstr "Personalizzato"
 
 msgid "Comment text"
 msgstr "Commento"
@@ -2885,6 +2893,12 @@ msgstr ""
 msgid "Low shelf"
 msgstr ""
 
+msgid "Lyrics and visualizer under the cover"
+msgstr ""
+
+msgid "Lyrics and visualizer"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Lyrics background opacity"
@@ -4329,6 +4343,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr ""
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4439,6 +4456,9 @@ msgstr ""
 msgid "Search MusicBrainz"
 msgstr ""
 
+msgid "Search and commands"
+msgstr ""
+
 msgid "Search artwork"
 msgstr ""
 
@@ -4446,6 +4466,9 @@ msgid "Search by AcoustID"
 msgstr ""
 
 msgid "Search current folder"
+msgstr ""
+
+msgid "Search for \"{query}\""
 msgstr ""
 
 msgid "Search genres"
@@ -5410,6 +5433,9 @@ msgstr "Album non disponibile"
 #| msgid "Album unavailable"
 msgid "Unavailable"
 msgstr "Album non disponibile"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr ""

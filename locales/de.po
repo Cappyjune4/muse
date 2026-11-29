@@ -847,6 +847,9 @@ msgstr "Bearer-Token"
 msgid "Behavior"
 msgstr "Verhalten"
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "Bittiefe"
 
@@ -1127,6 +1130,11 @@ msgstr "Spalten"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Liedtexte und Visualisierung kombinieren"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Benutzerdefinierte Bänder"
 
 msgid "Comment text"
 msgstr "Kommentartext"
@@ -2669,6 +2677,16 @@ msgstr "Lautstärkenormalisierung"
 msgid "Low shelf"
 msgstr "Low Shelf"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Liedtexte und Visualisierung erweitern"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Liedtexte und Visualisierung erweitern"
+
 msgid "Lyrics background opacity"
 msgstr "Deckkraft des Liedtext-Hintergrunds"
 
@@ -4055,6 +4073,9 @@ msgstr "Rufin benötigt lokalen Zugriff auf {path}"
 msgid "Rule actions"
 msgstr "Regelaktionen"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4162,6 +4183,11 @@ msgstr "Liedtextsuche"
 msgid "Search MusicBrainz"
 msgstr "MusicBrainz durchsuchen"
 
+#, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "Sender durchsuchen"
+
 msgid "Search artwork"
 msgstr "Cover suchen"
 
@@ -4170,6 +4196,11 @@ msgstr "Nach AcoustID suchen"
 
 msgid "Search current folder"
 msgstr "Aktuellen Ordner durchsuchen"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "Keine Ergebnisse für „{query}“"
 
 msgid "Search genres"
 msgstr "Genres suchen"
@@ -5087,6 +5118,9 @@ msgstr "Audioausgabe nicht verfügbar"
 
 msgid "Unavailable"
 msgstr "Nicht verfügbar"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Rückgängig machen"

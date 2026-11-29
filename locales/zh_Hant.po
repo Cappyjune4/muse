@@ -862,6 +862,9 @@ msgstr "取得登入授權"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr ""
 
@@ -1217,6 +1220,11 @@ msgstr ""
 #| msgid "No lyrics"
 msgid "Combine lyrics and visualizer"
 msgstr "無歌詞"
+
+#, fuzzy
+#| msgid "Collection"
+msgid "Commands"
+msgstr "收藏"
 
 msgid "Comment text"
 msgstr ""
@@ -3024,6 +3032,16 @@ msgstr "響度正規化"
 msgid "Low shelf"
 msgstr ""
 
+#, fuzzy
+#| msgid "No lyrics"
+msgid "Lyrics and visualizer under the cover"
+msgstr "無歌詞"
+
+#, fuzzy
+#| msgid "No lyrics"
+msgid "Lyrics and visualizer"
+msgstr "無歌詞"
+
 msgid "Lyrics background opacity"
 msgstr ""
 
@@ -4665,6 +4683,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr ""
 
+msgid "Run"
+msgstr ""
+
 msgid "Running in the background"
 msgstr ""
 
@@ -4787,6 +4808,11 @@ msgid "Search MusicBrainz"
 msgstr "MusicBrainz"
 
 #, fuzzy
+#| msgid "Search Again"
+msgid "Search and commands"
+msgstr "重新搜尋"
+
+#, fuzzy
 #| msgid "Search Lyrics"
 msgid "Search artwork"
 msgstr "搜尋歌詞"
@@ -4800,6 +4826,11 @@ msgstr "搜尋歌詞"
 #| msgid "Search preferences"
 msgid "Search current folder"
 msgstr "搜尋偏好設定"
+
+#, fuzzy
+#| msgid "Search queue"
+msgid "Search for \"{query}\""
+msgstr "搜尋佇列"
 
 #, fuzzy
 #| msgid "Search Again"
@@ -5872,6 +5903,9 @@ msgstr "專輯標題"
 #| msgid "Album title"
 msgid "Unavailable"
 msgstr "專輯標題"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr ""

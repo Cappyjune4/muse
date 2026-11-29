@@ -883,6 +883,9 @@ msgstr "Uživatelský token"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr ""
 
@@ -1248,6 +1251,11 @@ msgstr "Sloupce"
 #| msgid "This isn't available"
 msgid "Combine lyrics and visualizer"
 msgstr "Toto není dostupné"
+
+#, fuzzy
+#| msgid "Custom"
+msgid "Commands"
+msgstr "Přizpůsobené"
 
 msgid "Comment text"
 msgstr "Text komentáře"
@@ -3099,6 +3107,16 @@ msgstr "Normalizace hlasitosti"
 msgid "Low shelf"
 msgstr ""
 
+#, fuzzy
+#| msgid "This isn't available"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Toto není dostupné"
+
+#, fuzzy
+#| msgid "This isn't available"
+msgid "Lyrics and visualizer"
+msgstr "Toto není dostupné"
+
 msgid "Lyrics background opacity"
 msgstr ""
 
@@ -4769,6 +4787,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr "Akce založené na pravidlech"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Rufin is running in the tray"
 msgid "Running in the background"
@@ -4901,6 +4922,11 @@ msgid "Search MusicBrainz"
 msgstr "MusicBrainz"
 
 #, fuzzy
+#| msgid "Search Again"
+msgid "Search and commands"
+msgstr "Hledat znovu"
+
+#, fuzzy
 #| msgid "Search Lyrics"
 msgid "Search artwork"
 msgstr "Hledat Texty"
@@ -4914,6 +4940,11 @@ msgstr "Hledat Texty"
 #| msgid "Search preferences"
 msgid "Search current folder"
 msgstr "Možnosti vyhledávání"
+
+#, fuzzy
+#| msgid "Search queue"
+msgid "Search for \"{query}\""
+msgstr "Fronta vyhledávání"
 
 #, fuzzy
 #| msgid "Search Again"
@@ -6016,6 +6047,9 @@ msgstr "Název alba"
 #| msgid "Album title"
 msgid "Unavailable"
 msgstr "Název alba"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Vrátit zpět"
