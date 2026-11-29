@@ -1179,6 +1179,12 @@ impl PlaybackOwner {
         self.equalizer_output_changed(self.settings.load().ui.playback.audio_output.as_deref());
         Ok(())
     }
+    /// muSE: the playback clock a view's `position_observed_at_millis` is read on, for working
+    /// out where a playing item is between views.
+    pub(crate) fn monotonic_millis(&self) -> u64 {
+        self.clock_sample().monotonic_millis
+    }
+
     fn clock_sample(&self) -> ClockSample {
         let now = SystemTime::now();
         let unix_seconds = unix_seconds(now);

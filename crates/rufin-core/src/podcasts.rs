@@ -428,6 +428,38 @@ impl PodcastOwner {
                 owner.observe(projection.as_ref().map(|projection| &projection.view.transport));
             }
         });
+        // The player publishes its position when something changes (it starts, pauses, seeks),
+        // not as it moves: a timer looks in between, so a long listen is saved as it goes.
+        let weak = Arc::downgrade(self);
+        self.runtime.spawn(async move {
+            let mut tick = tokio::time::interval(Duration::from_millis(SAVE_EVERY_MILLIS));
+            loop {
+                tick.tick().await;
+                let Some(owner) = weak.upgrade() else {
+                    break;
+                };
+                if let Some(view) = owner.playback.updates.current() {
+                    owner.observe(Some(&view.transport));
+                }
+            }
+        });
+    }
+
+    /// Where `transport` is now: its last published position, moved on by the time since it
+    /// was observed while it plays.
+    fn position_now(&self, transport: &playback::TransportView) -> u64 {
+        let mut position = transport.position_millis;
+        if transport.state == playback::TransportStatus::Playing {
+            let elapsed = self
+                .playback
+                .monotonic_millis()
+                .saturating_sub(transport.position_observed_at_millis);
+            position += (elapsed as f64 * transport.playback_rate.max(0.0)) as u64;
+            if transport.duration_millis > 0 {
+                position = position.min(transport.duration_millis);
+            }
+        }
+        position
     }
 
     fn observe(&self, transport: Option<&playback::TransportView>) {
@@ -453,7 +485,7 @@ impl PodcastOwner {
             if let Some((key, transport)) = &current {
                 following.key = Some(key.clone());
                 let playing = transport.desired_playing;
-                let position = transport.position_millis;
+                let position = self.position_now(transport);
                 following.duration = transport.duration_millis;
                 if let Some((resume_key, at)) = following.resume.clone()
                     && &resume_key == key
