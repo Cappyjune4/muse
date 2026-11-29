@@ -48,6 +48,7 @@ private const val LATEST_LIMIT = 12u
 private const val EPISODE_PAGE = 60
 
 /** What the Podcasts pages read, kept fresh: every change in core's podcasts reads them again. */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 private fun rememberPodcasts(model: RufinConnection): Pair<AndroidPodcasts?, Long> {
     var bridge by remember { mutableStateOf<AndroidPodcasts?>(null) }
