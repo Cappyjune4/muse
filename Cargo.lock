@@ -9369,6 +9369,7 @@ dependencies = [
  "regex",
  "roxmltree 0.21.2",
  "rufin-core",
+ "serde",
  "serde_json",
  "sources",
  "tempfile",
