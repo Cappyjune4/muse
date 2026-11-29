@@ -17,6 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import app.rufin.rufin.R
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import app.rufin.rufin.ui.MuseLook
+import app.rufin.rufin.ui.inFamily
+import app.rufin.rufin.ui.museFontFamily
+import app.rufin.rufin.ui.pureBlack
 import app.rufin.rufin.ui.LocalShowDownloadedBadges
 import app.rufin.rufin.shared.rufin_core.AccentPreference
 import app.rufin.rufin.shared.rufin_core.ThemePreference
@@ -43,8 +47,17 @@ internal fun AppTheme(preferences: PreferencesConnection, content: @Composable (
     val defaults = themeDefaults(dark, systemAccent)
     val colors = theme?.colors.orEmpty()
     val resolver = remember(colors) { ThemeColors(colors) }
-    val scheme = remember(resolver, defaults, systemAccent) {
-        resolveThemeScheme(resolver, defaults, systemAccent)
+    // muSE: its typeface and pure black, kept per phone.
+    val context = LocalContext.current
+    remember(context) { MuseLook.load(context); true }
+    val pureBlack = dark && MuseLook.pureBlack
+    val scheme = remember(resolver, defaults, systemAccent, pureBlack) {
+        resolveThemeScheme(resolver, defaults, systemAccent).let { if (pureBlack) it.pureBlack() else it }
+    }
+    val font = MuseLook.font
+    val typography = remember(font, context) {
+        museFontFamily(font, context.assets)?.let { family -> Typography().inFamily(family) }
+            ?: RufinTypography
     }
     SideEffect { preferences.showThemeErrors(resolver.errors.toList()) }
     CompositionLocalProvider(LocalTranslationRevision provides preferences.translationRevision,
@@ -54,7 +67,7 @@ internal fun AppTheme(preferences: PreferencesConnection, content: @Composable (
         LocalGridStarRatings provides preferences.gridStarRatings,
         LocalFitCovers provides preferences.fitCovers) {
         // Menus and small surfaces take a mobile rounding, not the 4 dp default.
-        MaterialTheme(colorScheme = scheme, shapes = Shapes(extraSmall = RoundedCornerShape(12.dp)), typography = RufinTypography,
+        MaterialTheme(colorScheme = scheme, shapes = Shapes(extraSmall = RoundedCornerShape(12.dp)), typography = typography,
             content = content)
     }
 }

@@ -167,13 +167,17 @@ import app.rufin.rufin.browse.GlyphTile
 private data class BrowseDestination(val root: String, val depth: Int, val location: BrowseLocation?, val library: Boolean, val level: Int)
 
 /** The bottom tabs; Library lists the configured routes, Saved the pins. */
-private enum class ShellTab(val title: String, val icon: String) {
-    Home("Home", "rufin-home-symbolic"), Library("Library", "rufin-library-symbolic"),
-    Search("Search", "rufin-search-symbolic"), Saved("Saved", "rufin-bookmark-symbolic"),
+// muSE: a Podcasts tab, and each tab's icon in one of muSE's colours, as muSE's tab bar has them.
+private enum class ShellTab(val title: String, val icon: String, val colour: app.rufin.rufin.ui.MuseColour) {
+    Home("Home", "rufin-home-symbolic", app.rufin.rufin.ui.MuseColour.Blue),
+    Podcasts("Podcasts", "rufin-podcast-symbolic", app.rufin.rufin.ui.MuseColour.Green),
+    Library("Library", "rufin-library-symbolic", app.rufin.rufin.ui.MuseColour.Red),
+    Search("Search", "rufin-search-symbolic", app.rufin.rufin.ui.MuseColour.Amber),
+    Saved("Saved", "rufin-bookmark-symbolic", app.rufin.rufin.ui.MuseColour.Purple),
 }
 
-/** Home has a tab of its own: the Library tab lists the other routes. */
-private fun hasOwnTab(root: String) = root == "Home"
+/** Home and Podcasts have tabs of their own: the Library tab lists the other routes. */
+private fun hasOwnTab(root: String) = root == "Home" || root == "Podcasts"
 
 /** Phones under 600 dp; a compact icon sidebar to 840 dp; the full sidebar beyond; a TV's focus rail. */
 private enum class ShellWidth { Phone, Medium, Expanded, Tv }
@@ -357,7 +361,11 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
         AppSection.Search -> ShellTab.Search
         AppSection.Pins -> ShellTab.Saved
         AppSection.More -> null
-        AppSection.Browse -> if (!libraryPage && browse.rootId == "Home") ShellTab.Home else ShellTab.Library
+        AppSection.Browse -> when {
+            !libraryPage && browse.rootId == "Home" -> ShellTab.Home
+            !libraryPage && browse.rootId == "Podcasts" -> ShellTab.Podcasts
+            else -> ShellTab.Library
+        }
     }
     fun leaveInput() { keyboard?.hide(); focusManager.clearFocus(); searchExpanded = false }
     fun selectRoute(id: String) {
@@ -374,6 +382,7 @@ internal fun LibraryScreen(model: RufinConnection, preferences: PreferencesConne
         libraryOpen = selected == ShellTab.Library
         when (selected) {
             ShellTab.Home -> { browse.chooseRoot("Home"); browse.section = AppSection.Browse }
+            ShellTab.Podcasts -> { browse.chooseRoot("Podcasts"); browse.section = AppSection.Browse }
             // The page shows over whichever root is open, with nothing opened from it.
             ShellTab.Library -> { browse.chooseRoot(browse.rootId); browse.section = AppSection.Browse }
             ShellTab.Search -> {
@@ -978,7 +987,7 @@ private fun TvRail(tab: ShellTab?, onTab: (ShellTab) -> Unit, settings: Boolean,
     val entry: @Composable (String, String, Boolean, () -> Unit) -> Unit = { icon, title, picked, onClick ->
         Surface(onClick, Modifier.size(48.dp).focusRing(CircleShape), shape = CircleShape,
             color = if (picked) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent) {
-            Box(contentAlignment = Alignment.Center) { RufinIcon(icon, translate(title), Modifier.size(24.dp)) }
+            Box(contentAlignment = Alignment.Center) { RufinIcon(icon, translate(title), Modifier.size(24.dp), colourOf(icon)) }
         }
     }
     Column(Modifier.fillMaxHeight().width(80.dp).systemBarsPadding().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
@@ -1124,7 +1133,7 @@ private fun PhoneDock(tab: ShellTab?, docked: Boolean, hasMedia: Boolean, player
                 ShellTab.entries.forEach { entry ->
                     val picked = tab == entry
                     NavigationBarItem(picked, { onTab(entry) }, colors = colors,
-                        icon = { RufinIcon(entry.icon, null, Modifier.size(24.dp)) },
+                        icon = { RufinIcon(entry.icon, null, Modifier.size(24.dp), entry.colour.color()) },
                         label = { Text(translate(entry.title), fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium) })
                 }
             }
@@ -1136,7 +1145,7 @@ private fun PhoneDock(tab: ShellTab?, docked: Boolean, hasMedia: Boolean, player
 private fun DockCircle(icon: String, label: String, onClick: () -> Unit) {
     Surface(onClick, Modifier.size(56.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = 6.dp) {
-        Box(contentAlignment = Alignment.Center) { RufinIcon(icon, translate(label), Modifier.size(24.dp)) }
+        Box(contentAlignment = Alignment.Center) { RufinIcon(icon, translate(label), Modifier.size(24.dp), colourOf(icon)) }
     }
 }
 
@@ -1290,3 +1299,8 @@ private fun HistoryRows(rows: LazyPagingItems<BrowseItem>, page: BrowsePage, pla
         failure?.let { error -> item { ErrorRow(error, translate("Retry"), rows::retry) } }
     }
 }
+
+/** muSE: a tab's icon in its muSE colour; any other icon in the bar's own. */
+@Composable
+private fun colourOf(icon: String): Color =
+    ShellTab.entries.firstOrNull { it.icon == icon }?.colour?.color() ?: LocalContentColor.current

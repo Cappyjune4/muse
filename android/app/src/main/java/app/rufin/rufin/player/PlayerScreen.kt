@@ -958,10 +958,15 @@ private fun PlayerTransport(player: PlayerConnection, play: IconButtonColors) {
         player.playback?.let { PlayerTransportState(it.controls.shuffleEnabled, it.controls.repeatMode, it.transport.desiredPlaying,
             it.transport.current != null && !player.live, it.queue.canNext, !player.live) }
     } }
+    // muSE: an episode skips back 10 seconds and ahead 30 where a track has Shuffle and Repeat, as muSE's player.
+    val episode = player.currentId?.mediaUri?.contains("#muse-podcast=") == true
     val current = transport ?: return
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            PlayerIconButton("rufin-shuffle-symbolic", "Shuffle", player::shuffle,
+            if (episode) PlayerIconButton("rufin-skip-back-symbolic", "Back 10 seconds",
+                { player.seek((player.positionNow().toLong() - 10_000L).coerceAtLeast(0L).toULong()) },
+                Modifier.size(48.dp), iconSize = 24.dp, glyph = true)
+            else PlayerIconButton("rufin-shuffle-symbolic", "Shuffle", player::shuffle,
                 Modifier.size(48.dp).semantics { selected = current.shuffle }, enabled = current.ordered, selected = current.shuffle,
                 iconSize = 24.dp, glyph = true)
         }
@@ -977,7 +982,9 @@ private fun PlayerTransport(player: PlayerConnection, play: IconButtonColors) {
                 Modifier.size(48.dp), enabled = current.canNext, iconSize = 24.dp, glyph = true)
         }
         Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            PlayerIconButton(if (current.repeat == QueueRepeatMode.ONE) "rufin-repeat-one-symbolic" else "rufin-repeat-symbolic",
+            if (episode) PlayerIconButton("rufin-skip-ahead-symbolic", "Ahead 30 seconds",
+                { player.seek((player.positionNow() + 30_000UL)) }, Modifier.size(48.dp), iconSize = 24.dp, glyph = true)
+            else PlayerIconButton(if (current.repeat == QueueRepeatMode.ONE) "rufin-repeat-one-symbolic" else "rufin-repeat-symbolic",
                 when (current.repeat) { QueueRepeatMode.ONE -> "Repeat one"; QueueRepeatMode.ALL -> "Repeat all"; else -> "Repeat off" },
                 player::repeat, Modifier.size(48.dp), enabled = current.ordered, selected = current.repeat != QueueRepeatMode.OFF,
                 iconSize = 24.dp, glyph = true)

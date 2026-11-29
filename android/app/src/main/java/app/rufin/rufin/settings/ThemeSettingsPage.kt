@@ -47,6 +47,8 @@ internal fun ThemeSettingsPage(preferences: PreferencesConnection,
         heading?.let { item(span = { GridItemSpan(maxLineSpan) }) {
             Text(it, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         } }
+        // muSE: its typeface and pure black, above the themes.
+        item(span = { GridItemSpan(maxLineSpan) }) { app.rufin.rufin.ui.MuseLookSettings(androidx.compose.ui.platform.LocalContext.current) }
         items(themes, key = { it.second + it.first.toString() }) { (choice, title) ->
             val themeId = when (choice) {
                 is ThemePreference.System -> if (systemDark) "builtin:dark" else "builtin:light"
