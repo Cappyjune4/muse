@@ -36,8 +36,20 @@ type PlaylistId = String;
 pub(crate) use client::normalize_base_url;
 use client::*;
 
-const CLIENT_NAME: &str = "Rufin";
-const DEVICE_NAME: &str = "Rufin";
+// muSE: the name Jellyfin lists this app and computer by, as "Play on another device" in muSE's
+// other apps shows it.
+const CLIENT_NAME: &str = "muSE";
+
+/// "muSE on <this computer's name>", or "muSE" where the name is not known.
+fn device_name() -> String {
+    std::env::var("COMPUTERNAME")
+        .or_else(|_| std::env::var("HOSTNAME"))
+        .ok()
+        .or_else(|| std::fs::read_to_string("/etc/hostname").ok())
+        .map(|name| name.trim().to_owned())
+        .filter(|name| !name.is_empty())
+        .map_or_else(|| CLIENT_NAME.to_owned(), |name| format!("{CLIENT_NAME} on {name}"))
+}
 const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const COLLECTION_PAGE_SIZE: usize = 500;
 
@@ -297,7 +309,7 @@ impl JellyfinEmbyClientConfig {
             base_url: base_url.into(),
             trust_invalid_cert,
             device_id,
-            device_name: DEVICE_NAME.to_string(),
+            device_name: device_name(),
             client_name: CLIENT_NAME.to_string(),
             client_version: CLIENT_VERSION.to_string(),
         })
