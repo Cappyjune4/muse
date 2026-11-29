@@ -134,15 +134,15 @@ impl Link {
             } else if let Some(packed) = arg.strip_prefix("x/") {
                 custom_station(&first(packed))?
             } else {
-                let hex = jellyfin()?;
-                Station::RadioBrowser(format!(
-                    "{}-{}-{}-{}-{}",
-                    &hex[..8],
-                    &hex[8..12],
-                    &hex[12..16],
-                    &hex[16..20],
-                    &hex[20..]
-                ))
+                // 32 hex digits back into a uuid's 8-4-4-4-12 groups.
+                let mut uuid = String::with_capacity(36);
+                for (index, digit) in jellyfin()?.chars().enumerate() {
+                    if matches!(index, 8 | 12 | 16 | 20) {
+                        uuid.push('-');
+                    }
+                    uuid.push(digit);
+                }
+                Station::RadioBrowser(uuid)
             }),
             "show" => Self::Show(feed(arg)?),
             "episode" => {
@@ -176,7 +176,7 @@ impl FilterEmpty for Station {
 /// A short, stable tag for an episode guid: the first 8 characters of its SHA-256, base64url.
 pub fn tag(guid: &str) -> String {
     let digest = Sha256::digest(guid.as_bytes());
-    URL_SAFE_NO_PAD.encode(digest)[..8].to_owned()
+    URL_SAFE_NO_PAD.encode(digest).chars().take(8).collect()
 }
 
 /// Whether `url` is on muSE's link address at all, understood or not.
@@ -186,8 +186,8 @@ pub fn is_muse_link(url: &str) -> bool {
 
 fn strip_prefix_ignore_case<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
     let head = text.get(..prefix.len())?;
-    head.eq_ignore_ascii_case(prefix)
-        .then(|| &text[prefix.len()..])
+    let rest = text.get(prefix.len()..)?;
+    head.eq_ignore_ascii_case(prefix).then_some(rest)
 }
 
 /// A Jellyfin id or a uuid as 32 lowercase hex digits; None for anything else.
