@@ -10,6 +10,7 @@ pub mod feed;
 pub mod opml;
 pub mod search;
 pub mod store;
+pub mod sync;
 mod text;
 
 use serde::{Deserialize, Serialize};

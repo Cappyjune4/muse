@@ -320,6 +320,9 @@ impl PodcastPage for PodcastsPage {
         let Some(shell) = self.shell.upgrade() else { return };
         let owner = podcasts(&shell);
         clear(&self.sections);
+        if let Some(offer) = owner.handoff() {
+            self.sections.append(&handoff_card(&shell, &offer));
+        }
         let shows = owner.shows();
         if shows.is_empty() {
             let empty = adw::StatusPage::builder()
@@ -328,6 +331,7 @@ impl PodcastPage for PodcastsPage {
                 .description(tr("Search for a show above, paste a feed address, or import an OPML file from another podcast app."))
                 .build();
             self.sections.append(&empty);
+            self.sections.append(&sync_row(&shell));
             return;
         }
         let continuing = owner.in_progress();
@@ -354,7 +358,122 @@ impl PodcastPage for PodcastsPage {
             grid.append(&show_tile(&shell, &show.title, &detail, show.artwork_binding.as_deref(), &show.feed_url, false));
         }
         self.sections.append(&grid);
+        self.sections.append(&sync_row(&shell));
     }
+}
+
+impl Drop for PodcastsPage {
+    /// The page closed: muSE Sync stops reading every 2 minutes, unless another page shows.
+    fn drop(&mut self) {
+        if let Some(shell) = self.shell.upgrade() {
+            podcasts(&shell).watch_sync(false);
+        }
+    }
+}
+
+/// "Continue here?": another device's newer listen, to play here or put away.
+fn handoff_card(shell: &Rc<Shell>, offer: &rufin_core::podcast_sync::Handoff) -> gtk::Widget {
+    let card = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    card.add_css_class("card");
+    card.add_css_class("podcast-handoff");
+    card.set_margin_bottom(8);
+    let inner = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    for margin in [&inner] {
+        margin.set_margin_top(10);
+        margin.set_margin_bottom(10);
+        margin.set_margin_start(10);
+        margin.set_margin_end(10);
+    }
+    inner.set_hexpand(true);
+    card.append(&inner);
+    inner.append(&cover(shell, offer.artwork_binding.as_deref(), EPISODE_COVER_SIZE).widget());
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    text.set_hexpand(true);
+    text.set_valign(gtk::Align::Center);
+    text.append(&label(&tr("Continue here?"), &["caption-heading", "accent"]));
+    let title = label(&offer.title, &["heading"]);
+    title.set_lines(2);
+    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    text.append(&title);
+    let place = format!(
+        "{} · {} {} {}",
+        offer.show_title,
+        minutes(offer.position_millis),
+        tr("in, on"),
+        offer.device
+    );
+    let place = label(&place, &["dim-label", "caption"]);
+    place.set_wrap(false);
+    place.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    text.append(&place);
+    inner.append(&text);
+    let later = gtk::Button::with_label(&tr("Not now"));
+    later.set_valign(gtk::Align::Center);
+    later.add_css_class("flat");
+    let weak = Rc::downgrade(shell);
+    later.connect_clicked(move |_| {
+        if let Some(shell) = weak.upgrade() {
+            podcasts(&shell).dismiss_handoff();
+        }
+    });
+    inner.append(&later);
+    let play = gtk::Button::with_label(&tr("Play"));
+    play.set_valign(gtk::Align::Center);
+    play.add_css_class("suggested-action");
+    play.add_css_class("pill");
+    let weak = Rc::downgrade(shell);
+    play.connect_clicked(move |_| {
+        if let Some(shell) = weak.upgrade() {
+            let owner = podcasts(&shell);
+            run(&shell, async move { owner.take_handoff().await }, |()| {});
+        }
+    });
+    inner.append(&play);
+    card.upcast()
+}
+
+/// muSE Sync's row: on or off, when it last synced, and Sync now.
+fn sync_row(shell: &Rc<Shell>) -> gtk::Widget {
+    let owner = podcasts(shell);
+    let status = owner.sync_status();
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    row.set_margin_top(18);
+    row.add_css_class("podcast-sync");
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    text.set_hexpand(true);
+    text.append(&label(&tr("muSE Sync"), &["heading"]));
+    let detail = if !status.enabled {
+        tr("Off: your places and shows stay on this computer.")
+    } else if status.message.is_empty() {
+        tr("Shares your places and shows with your other muSEs, signed in with Jellyfin.")
+    } else {
+        status.message.clone()
+    };
+    text.append(&label(&detail, &["dim-label", "caption"]));
+    row.append(&text);
+    if status.enabled {
+        let now = icon_button("rufin-view-refresh-symbolic", &tr("Sync now"));
+        let weak = Rc::downgrade(shell);
+        now.connect_clicked(move |_| {
+            if let Some(shell) = weak.upgrade() {
+                let owner = podcasts(&shell);
+                shell.products.runtime.spawn(async move { owner.sync_now().await });
+            }
+        });
+        row.append(&now);
+    }
+    let switch = gtk::Switch::new();
+    switch.set_valign(gtk::Align::Center);
+    switch.set_active(status.enabled);
+    switch.update_property(&[gtk::accessible::Property::Label(&tr("muSE Sync"))]);
+    let weak = Rc::downgrade(shell);
+    switch.connect_active_notify(move |switch| {
+        if let Some(shell) = weak.upgrade() {
+            podcasts(&shell).set_sync_enabled(switch.is_active());
+        }
+    });
+    row.append(&switch);
+    row.upcast()
 }
 
 impl PodcastsPage {
@@ -594,6 +713,8 @@ impl CatalogUi {
             sections,
         });
         page.render();
+        // muSE Sync reads now, and every 2 minutes while the page is open.
+        podcasts(shell).watch_sync(true);
         let weak: Weak<dyn PodcastPage> = Rc::downgrade(&(Rc::clone(&page) as Rc<dyn PodcastPage>));
         follow_changes(shell, weak);
 

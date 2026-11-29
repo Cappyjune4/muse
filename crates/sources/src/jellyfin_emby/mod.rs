@@ -492,6 +492,11 @@ impl JellyfinEmbySource {
         self.address.current()
     }
 
+    /// muSE: the signed-in `Authorization` header, as text.
+    pub(crate) fn authorization_text(&self) -> Option<String> {
+        self.authorization.to_str().ok().map(str::to_owned)
+    }
+
     pub(crate) fn on_local_address(&self) -> bool {
         self.address.on_local()
     }

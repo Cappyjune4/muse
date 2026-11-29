@@ -21,6 +21,7 @@ pub use podcasts::feed_of;
 use tracing::warn;
 
 use crate::playback::{PlayRequest, PlaybackOwner, QueuePlacement};
+use crate::source::SourceOwner;
 
 /// Shows read at once when refreshing them all.
 const REFRESH_AT_ONCE: usize = 4;
@@ -94,25 +95,36 @@ struct Following {
 }
 
 pub struct PodcastOwner {
-    store: Store,
+    pub(crate) store: Store,
     client: reqwest::Client,
     playback: Arc<PlaybackOwner>,
-    runtime: tokio::runtime::Handle,
+    pub(crate) runtime: tokio::runtime::Handle,
     /// Shows read but not followed (a search result, a shared link), by feed.
     previews: Mutex<HashMap<String, (Podcast, Vec<Episode>)>>,
     following: Mutex<Following>,
     changes: tokio::sync::watch::Sender<u64>,
+    /// muSE Sync: places and follows shared with your other muSEs.
+    pub(crate) sync: crate::podcast_sync::PodcastSync,
 }
 
 impl PodcastOwner {
     /// The owner keeping its files in `folder`. A folder that cannot be opened leaves podcasts
-    /// empty for this run rather than stopping the app.
-    pub fn new(folder: &Path, playback: Arc<PlaybackOwner>, runtime: tokio::runtime::Handle) -> Arc<Self> {
-        let store = Store::open(folder).unwrap_or_else(|error| {
-            warn!(%error, "could not open podcasts; they start empty");
-            let fallback = std::env::temp_dir().join("muse-podcasts");
-            Store::open(&fallback).expect("a temporary podcasts folder")
-        });
+    /// empty for this run rather than stopping the app. `source` gives muSE Sync the Jellyfin
+    /// account it signs in with.
+    pub fn new(
+        folder: &Path,
+        playback: Arc<PlaybackOwner>,
+        source: Arc<SourceOwner>,
+        runtime: tokio::runtime::Handle,
+    ) -> Arc<Self> {
+        let (store, folder) = match Store::open(folder) {
+            Ok(store) => (store, folder.to_path_buf()),
+            Err(error) => {
+                warn!(%error, "could not open podcasts; they start empty");
+                let fallback = std::env::temp_dir().join("muse-podcasts");
+                (Store::open(&fallback).expect("a temporary podcasts folder"), fallback)
+            }
+        };
         let client = reqwest::Client::builder()
             .user_agent(concat!("muSE/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(10))
@@ -127,8 +139,10 @@ impl PodcastOwner {
             previews: Mutex::default(),
             following: Mutex::default(),
             changes: tokio::sync::watch::channel(0).0,
+            sync: crate::podcast_sync::PodcastSync::new(folder, source),
         });
         owner.follow_playback();
+        owner.start_sync();
         owner
     }
 
@@ -137,7 +151,7 @@ impl PodcastOwner {
         self.changes.subscribe()
     }
 
-    fn changed(&self) {
+    pub(crate) fn changed(&self) {
         self.changes.send_modify(|count| *count = count.wrapping_add(1));
     }
 
@@ -275,8 +289,16 @@ impl PodcastOwner {
         Ok(view)
     }
 
-    /// Follows a show by its feed address.
-    pub async fn follow(&self, feed_url: String) -> Result<ShowView, String> {
+    /// Follows a show by its feed address, and tells your other muSEs.
+    pub async fn follow(self: &Arc<Self>, feed_url: String) -> Result<ShowView, String> {
+        let view = self.follow_quietly(feed_url).await?;
+        let art = self.store.show(&view.feed_url).map(|show| show.art).unwrap_or_default();
+        self.sync_follow_changed(&view.feed_url, &view.title, &art, true);
+        Ok(view)
+    }
+
+    /// Follows a show without telling muSE Sync: one it told this device to follow.
+    pub(crate) async fn follow_quietly(&self, feed_url: String) -> Result<ShowView, String> {
         let feed_url = feed_url.trim().to_owned();
         let read = lock(&self.previews).remove(&feed_url);
         let (show, episodes) = match read {
@@ -292,8 +314,13 @@ impl PodcastOwner {
         Ok(self.show_view(&show, true))
     }
 
-    pub fn unfollow(&self, feed_url: &str) -> Result<(), String> {
+    /// Stops following a show, and tells your other muSEs.
+    pub fn unfollow(self: &Arc<Self>, feed_url: &str) -> Result<(), String> {
+        let show = self.store.show(feed_url);
         self.store.unfollow(feed_url).map_err(|error| error.to_string())?;
+        if let Some(show) = show {
+            self.sync_follow_changed(feed_url, &show.title, &show.art, false);
+        }
         self.changed();
         Ok(())
     }
@@ -360,8 +387,22 @@ impl PodcastOwner {
 
     // --- playing -----------------------------------------------------------------------------
 
-    /// Plays an episode from where you left off (from the start once it was finished).
-    pub fn play(&self, key: &str) -> Result<(), String> {
+    /// Plays an episode from where you left off (from the start once it was finished), after
+    /// a few seconds at most for the newest place from your other muSEs.
+    pub fn play(self: &Arc<Self>, key: &str) -> Result<(), String> {
+        self.find(key).ok_or("The episode is gone")?;
+        let (owner, key) = (Arc::clone(self), key.to_owned());
+        self.runtime.spawn(async move {
+            owner.sync_before_play().await;
+            if let Err(error) = owner.play_now(&key) {
+                warn!(%error, "could not play the episode");
+            }
+        });
+        Ok(())
+    }
+
+    /// Plays an episode from the place known here now.
+    pub(crate) fn play_now(&self, key: &str) -> Result<(), String> {
         let (show, episode) = self.find(key).ok_or("The episode is gone")?;
         let progress = self.store.progress(key).unwrap_or_default();
         let resume = (!progress.played && progress.position_ms > RESUME_LEAD_MILLIS)
@@ -395,8 +436,9 @@ impl PodcastOwner {
         Ok(())
     }
 
-    pub fn set_played(&self, key: &str, played: bool) -> Result<(), String> {
+    pub fn set_played(self: &Arc<Self>, key: &str, played: bool) -> Result<(), String> {
         self.store.set_played(key, played).map_err(|error| error.to_string())?;
+        self.sync_progress_changed(key, true);
         self.changed();
         Ok(())
     }
@@ -462,7 +504,7 @@ impl PodcastOwner {
         position
     }
 
-    fn observe(&self, transport: Option<&playback::TransportView>) {
+    fn observe(self: &Arc<Self>, transport: Option<&playback::TransportView>) {
         let current = transport.and_then(|transport| {
             let key = library::podcast_episode_key(&transport.current.as_ref()?.id.media_uri)?;
             Some((key, transport))
@@ -477,7 +519,7 @@ impl PodcastOwner {
                 if let Some(previous) = following.key.take()
                     && following.position > 0
                 {
-                    save.push((previous, following.position, following.duration));
+                    save.push((previous, following.position, following.duration, true));
                 }
                 following.saved_at = 0;
                 following.position = 0;
@@ -502,7 +544,7 @@ impl PodcastOwner {
                     let paused_now = following.playing && !playing;
                     if paused_now || position.abs_diff(following.saved_at) >= SAVE_EVERY_MILLIS {
                         following.saved_at = position;
-                        save.push((key.clone(), position, transport.duration_millis));
+                        save.push((key.clone(), position, transport.duration_millis, paused_now));
                     }
                     following.position = position;
                 }
@@ -515,13 +557,15 @@ impl PodcastOwner {
         if save.is_empty() {
             return;
         }
-        for (key, position, duration) in save {
+        // muSE Sync hears at once of a pause, a stop or a finish, and within 20 s otherwise.
+        for (key, position, duration, now) in save {
             let (position, duration) = (
                 i64::try_from(position).unwrap_or(i64::MAX),
                 i64::try_from(duration).unwrap_or(0),
             );
-            if let Err(error) = self.store.save_position(&key, position, duration) {
-                warn!(%error, "could not save the podcast position");
+            match self.store.save_position(&key, position, duration) {
+                Ok(saved) => self.sync_progress_changed(&key, now || saved.played),
+                Err(error) => warn!(%error, "could not save the podcast position"),
             }
         }
         self.changed();
@@ -529,7 +573,7 @@ impl PodcastOwner {
 }
 
 /// The picture binding of an image address; None without one.
-fn picture(url: &str) -> Option<Vec<u8>> {
+pub(crate) fn picture(url: &str) -> Option<Vec<u8>> {
     library::station_artwork(None, None, Some(url).filter(|url| url.starts_with("http")))
 }
 

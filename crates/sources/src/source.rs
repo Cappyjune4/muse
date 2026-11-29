@@ -1849,6 +1849,19 @@ impl Source {
     }
 
     /// Whether the server makes share links for this user.
+    /// muSE: the signed-in `Authorization` header of a Jellyfin source, for a service that asks
+    /// the same Jellyfin who the user is (muSE Sync). None for any other source.
+    pub fn jellyfin_authorization(&self) -> Option<String> {
+        match &self.implementation {
+            Implementation::JellyfinEmby(source)
+                if source.kind == crate::jellyfin_emby::ServerKind::Jellyfin =>
+            {
+                source.authorization_text()
+            }
+            _ => None,
+        }
+    }
+
     pub fn shares_links(&self) -> bool {
         matches!(&self.implementation, Implementation::OpenSubsonic(provider) if provider.shares_links())
     }

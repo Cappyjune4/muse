@@ -42,6 +42,7 @@ pub mod metadata;
 pub mod open;
 pub mod playlist_files;
 pub mod playlists;
+pub mod podcast_sync;
 pub mod podcasts;
 pub mod quick_mix;
 pub mod sharing;

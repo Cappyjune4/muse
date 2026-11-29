@@ -217,6 +217,7 @@ where
     let podcasts = crate::podcasts::PodcastOwner::new(
         &paths.data_dir().join("podcasts"),
         Arc::clone(&playback),
+        Arc::clone(&source),
         runtime.clone(),
     );
     crate::presence::follow(&runtime, &settings, &playback);

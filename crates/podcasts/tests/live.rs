@@ -1,6 +1,7 @@
 //! Against real feeds and directories; run with `cargo test -p podcasts -- --ignored`.
 //
 // muSE additions to Rufin. Copyright (C) 2026 Cappy June. Licensed GPL-3.0-or-later.
+#![allow(clippy::print_stdout, reason = "the live tests show what they found")]
 
 fn client() -> reqwest::Client {
     reqwest::Client::builder()

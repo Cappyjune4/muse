@@ -6,6 +6,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use rufin_core::podcasts::{EpisodeView, FoundShow, Imported, PodcastOwner, ShowView};
+use rufin_core::podcast_sync::{Handoff, SyncStatus};
 use rufin_core::runtime::ProductHandles;
 
 use crate::host::{AndroidError, error};
@@ -120,5 +121,50 @@ impl AndroidPodcasts {
     /// The count of changes now, for a page reading for the first time.
     pub fn change_count(&self) -> u64 {
         *self.owner.changes().borrow()
+    }
+
+    // --- muSE Sync ---------------------------------------------------------------------------
+
+    pub fn sync_status(&self) -> SyncStatus {
+        self.owner.sync_status()
+    }
+
+    pub fn set_sync_enabled(&self, enabled: bool) {
+        self.owner.set_sync_enabled(enabled);
+    }
+
+    /// The name other devices see this phone's listens by: its model.
+    pub fn set_sync_device_name(&self, name: String) {
+        self.owner.set_sync_device_name(name);
+    }
+
+    /// A Podcasts page is on screen (`true`) or left it: muSE Sync reads every 2 minutes only
+    /// while one is, to spare the battery.
+    pub fn watch_sync(&self, watching: bool) {
+        let _guard = self.runtime.enter();
+        self.owner.watch_sync(watching);
+    }
+
+    pub async fn sync_now(&self) -> Result<(), AndroidError> {
+        let owner = Arc::clone(&self.owner);
+        self.run(async move {
+            owner.sync_now().await;
+            Ok(())
+        })
+        .await
+    }
+
+    /// "Continue here?": another device's newer listen, while it is on offer.
+    pub fn handoff(&self) -> Option<Handoff> {
+        self.owner.handoff()
+    }
+
+    pub fn dismiss_handoff(&self) {
+        self.owner.dismiss_handoff();
+    }
+
+    pub async fn take_handoff(&self) -> Result<(), AndroidError> {
+        let owner = Arc::clone(&self.owner);
+        self.run(async move { owner.take_handoff().await }).await
     }
 }

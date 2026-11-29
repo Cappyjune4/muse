@@ -80,9 +80,17 @@ internal fun PodcastsContent(model: RufinConnection, player: PlayerConnection) {
     val shows = remember(version) { bridge.shows() }
     val continuing = remember(version) { bridge.inProgress().take(CONTINUE_LIMIT) }
     val latest = remember(version) { bridge.latest(LATEST_LIMIT) }
+    val handoff = remember(version) { bridge.handoff() }
+    val syncStatus = remember(version) { bridge.syncStatus() }
 
     // Opening the page looks for new episodes, as muSE's other apps do.
     LaunchedEffect(bridge) { runCatching { bridge.refreshAll() } }
+    // muSE Sync reads every 2 minutes only while the page is on screen, to spare the battery.
+    DisposableEffect(bridge) {
+        bridge.setSyncDeviceName(android.os.Build.MODEL.orEmpty())
+        bridge.watchSync(true)
+        onDispose { bridge.watchSync(false) }
+    }
 
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) model.runAction {
@@ -141,6 +149,7 @@ internal fun PodcastsContent(model: RufinConnection, player: PlayerConnection) {
             }
         }
         if (searching) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(vertical = 8.dp)) }
+        handoff?.let { offer -> item { HandoffCard(model, bridge, player, offer) } }
         found?.let { results ->
             item { SectionHeading(if (results.isEmpty()) translate("No shows found") else translate("Found")) }
             item {
@@ -184,6 +193,7 @@ internal fun PodcastsContent(model: RufinConnection, player: PlayerConnection) {
                 }
             }
         }
+        item { SyncRow(model, bridge, syncStatus) }
     }
 }
 
@@ -317,4 +327,46 @@ private fun minutes(millis: Long): String {
 private fun share(context: Context, name: String, link: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$name\n$link")
     context.startActivity(Intent.createChooser(send, translate("Share")))
+}
+
+/** "Continue here?": another device's newer listen, to play here or put away. */
+@Composable
+private fun HandoffCard(model: RufinConnection, bridge: AndroidPodcasts, player: PlayerConnection,
+    offer: app.rufin.rufin.shared.rufin_core.Handoff) {
+    Card(Modifier.fillMaxWidth().padding(vertical = 8.dp), colors = CardDefaults.cardColors(MaterialTheme.colorScheme.primaryContainer)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PodcastCover(offer.artworkBinding, player, 56.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(translate("Continue here?"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                Text(offer.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                Text("${offer.showTitle} · ${minutes(offer.positionMillis)} ${translate("in, on")} ${offer.device}", maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+            TextButton({ bridge.dismissHandoff() }) { Text(translate("Not now")) }
+            Button({ model.runAction { bridge.takeHandoff() } }) { Text(translate("Play")) }
+        }
+    }
+}
+
+/** muSE Sync: on or off, when it last synced, and Sync now. */
+@Composable
+private fun SyncRow(model: RufinConnection, bridge: AndroidPodcasts, status: app.rufin.rufin.shared.rufin_core.SyncStatus) {
+    Row(Modifier.fillMaxWidth().padding(top = 24.dp), verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(translate("muSE Sync"), style = MaterialTheme.typography.titleSmall)
+            Text(when {
+                !status.enabled -> translate("Off: your places and shows stay on this phone.")
+                status.message.isEmpty() -> translate("Shares your places and shows with your other muSEs, signed in with Jellyfin.")
+                else -> status.message
+            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (status.enabled) IconButton({ model.runAction { bridge.syncNow() } }) {
+            RufinIcon("rufin-view-refresh-symbolic", translate("Sync now"))
+        }
+        Switch(status.enabled, { bridge.setSyncEnabled(it) })
+    }
 }
