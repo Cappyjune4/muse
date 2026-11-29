@@ -991,7 +991,7 @@ fn source_choice_selector(shell: &Rc<Shell>, context: &SetupViewContext) -> gtk:
     welcome.set_visible(context.onboarding);
     title.set_visible(!context.onboarding);
     // The bundled icon carries the stable name in every build.
-    app_icon.set_icon_name(Some(app_identity::STABLE_APP_ID));
+    app_icon.set_icon_name(Some(app_identity::ICON_NAME));
     for &presentation in source_presentations() {
         let resource = "preferences/source/choice.ui";
         let builder = crate::ui_resource::builder(resource);

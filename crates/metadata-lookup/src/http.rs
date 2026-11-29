@@ -9,9 +9,9 @@ use serde_json::Value;
 use tracing::debug;
 
 const USER_AGENT: &str = concat!(
-    "Rufin/",
+    "muSE/",
     env!("CARGO_PKG_VERSION"),
-    " (https://github.com/rufin-app/rufin)"
+    " (https://github.com/Cappyjune4/muse)"
 );
 
 pub(crate) const IMAGE_MAX_BYTES: usize = 32 * 1024 * 1024;

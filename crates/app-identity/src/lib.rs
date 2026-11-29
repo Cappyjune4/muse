@@ -1,26 +1,36 @@
-//! Rufin's application identity shared by runtime and platform integrations.
+//! The application identity shared by runtime and platform integrations.
+//!
+//! muSE is a fork of Rufin (https://github.com/rufin-app/rufin, GPL-3.0-or-later). It has its
+//! own IDs, name and folders so it installs beside Rufin and the earlier muSE apps, and never
+//! takes over their settings, keychain items or data.
+//
+// Modified for muSE by Cappy June, 2026-11-29: muSE's IDs, name and folders.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use directories::ProjectDirs;
 
-pub const STABLE_APP_ID: &str = "app.rufin.rufin";
-pub const STABLE_DISPLAY_NAME: &str = "Rufin";
-pub const STABLE_PROJECT_NAME: &str = "Rufin";
-pub const DEVELOPMENT_APP_ID: &str = "app.rufin.rufin.Devel";
-pub const DEVELOPMENT_DISPLAY_NAME: &str = "Rufin (Development)";
+pub const STABLE_APP_ID: &str = "com.cappyjune.muse.next";
+pub const STABLE_DISPLAY_NAME: &str = "muSE";
+pub const STABLE_PROJECT_NAME: &str = "muSE-next";
+pub const DEVELOPMENT_APP_ID: &str = "com.cappyjune.muse.next.Devel";
+pub const DEVELOPMENT_DISPLAY_NAME: &str = "muSE (Development)";
+
+/// The themed icon's name. Still Rufin's icon files for now, until muSE's artwork replaces them.
+pub const ICON_NAME: &str = "app.rufin.rufin";
 
 #[cfg(feature = "development")]
 pub const APP_ID: &str = DEVELOPMENT_APP_ID;
 #[cfg(not(feature = "development"))]
 pub const APP_ID: &str = STABLE_APP_ID;
 
-/// The ID releases up to 0.18 had; their keychain items are named after it.
+/// Rufin moves keychain items from the ID its releases up to 0.18 had. muSE has no earlier ID
+/// to move from: this one never held anything, so a Rufin installed alongside keeps its own.
 #[cfg(feature = "development")]
-pub const PREVIOUS_APP_ID: &str = "io.github.screwys.Rufin.Devel";
+pub const PREVIOUS_APP_ID: &str = "com.cappyjune.muse.next.Devel.none";
 #[cfg(not(feature = "development"))]
-pub const PREVIOUS_APP_ID: &str = "io.github.screwys.Rufin";
+pub const PREVIOUS_APP_ID: &str = "com.cappyjune.muse.next.none";
 
 #[cfg(feature = "development")]
 pub const DISPLAY_NAME: &str = DEVELOPMENT_DISPLAY_NAME;
@@ -28,7 +38,7 @@ pub const DISPLAY_NAME: &str = DEVELOPMENT_DISPLAY_NAME;
 pub const DISPLAY_NAME: &str = STABLE_DISPLAY_NAME;
 
 #[cfg(feature = "development")]
-pub const PROJECT_NAME: &str = "Rufin.Devel";
+pub const PROJECT_NAME: &str = "muSE-next.Devel";
 #[cfg(not(feature = "development"))]
 pub const PROJECT_NAME: &str = STABLE_PROJECT_NAME;
 

@@ -532,7 +532,7 @@ fn owned_old_helper_files(path: &Path, version: &str) -> Option<Vec<PathBuf>> {
 
 #[cfg(target_os = "windows")]
 fn release_api_url(version: &str) -> String {
-    format!("https://api.github.com/repos/rufin-app/rufin/releases/tags/v{version}")
+    format!("https://api.github.com/repos/Cappyjune4/muse/releases/tags/v{version}")
 }
 
 #[cfg(any(target_os = "windows", test))]

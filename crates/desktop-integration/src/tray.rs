@@ -16,7 +16,7 @@ mod freedesktop {
     use std::sync::mpsc::{Receiver, Sender, channel};
     use tracing::warn;
 
-    use app_identity::{APP_ID, DISPLAY_NAME, STABLE_APP_ID};
+    use app_identity::{APP_ID, DISPLAY_NAME, ICON_NAME};
 
     use super::TrayIntent;
 
@@ -85,9 +85,9 @@ mod freedesktop {
         // The panel tints the themed symbolic icon to match itself; a pixmap would win over it.
         fn icon_name(&self) -> String {
             if self.symbolic {
-                format!("{STABLE_APP_ID}-symbolic")
+                format!("{ICON_NAME}-symbolic")
             } else if tray_icon_pixmaps().is_empty() {
-                STABLE_APP_ID.to_string()
+                ICON_NAME.to_string()
             } else {
                 String::new()
             }

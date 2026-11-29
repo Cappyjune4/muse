@@ -1,5 +1,5 @@
 use adw::prelude::*;
-use app_identity::{DISPLAY_NAME, STABLE_APP_ID};
+use app_identity::{DISPLAY_NAME, ICON_NAME};
 use gtk::gio;
 use localization::{tr, tr_with};
 use rufin_core::runtime::source::SourceSummary;
@@ -8,7 +8,7 @@ use sources::SourceId;
 use std::rc::Rc;
 
 pub fn source_icon_pixel_size(icon: &str, size: i32) -> i32 {
-    if icon == STABLE_APP_ID {
+    if icon == ICON_NAME {
         size + 4
     } else {
         size
@@ -21,7 +21,7 @@ pub fn source_display_label(source: Option<&SourceSummary>) -> (&'static str, St
             configured_source_icon_name(source),
             configured_source_display_name(source),
         ),
-        None => (STABLE_APP_ID, DISPLAY_NAME.to_string()),
+        None => (ICON_NAME, DISPLAY_NAME.to_string()),
     }
 }
 
@@ -46,7 +46,7 @@ pub fn configure_ownership_toggle(
     button.set_active(belongs_to_source);
     let update = move |button: &gtk::ToggleButton| {
         let current = button.is_active();
-        button.set_icon_name(if current { source_icon } else { STABLE_APP_ID });
+        button.set_icon_name(if current { source_icon } else { ICON_NAME });
         if current {
             button.remove_css_class("rufin-ownership-icon");
         } else {

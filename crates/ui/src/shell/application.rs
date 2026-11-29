@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use std::rc::Rc;
 
 use adw::prelude::*;
-use app_identity::{APP_ID, DISPLAY_NAME, STABLE_APP_ID};
+use app_identity::{APP_ID, DISPLAY_NAME, ICON_NAME};
 use gtk::gio;
 use tracing::error;
 
@@ -320,7 +320,7 @@ fn present_startup_error(app: &adw::Application, error: &str, preview: Option<Wi
         header: gtk::HeaderBar,
         status: adw::StatusPage,
     });
-    status.set_icon_name(Some(STABLE_APP_ID));
+    status.set_icon_name(Some(ICON_NAME));
     status.set_title(DISPLAY_NAME);
     status.set_description(Some(error));
     let window = application_window(app, DISPLAY_NAME, 480, 320, &content, &header, preview);
@@ -331,7 +331,7 @@ fn configure_app_icon() {
     if let Err(error) = crate::register_resources() {
         error!(%error, "failed to register Rufin's interface resources");
     }
-    gtk::Window::set_default_icon_name(STABLE_APP_ID);
+    gtk::Window::set_default_icon_name(ICON_NAME);
     let Some(display) = gtk::gdk::Display::default() else {
         return;
     };
