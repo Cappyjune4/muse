@@ -60,6 +60,10 @@ pub struct EpisodeView {
     pub position_millis: i64,
     pub played: bool,
     pub playing: bool,
+    /// muSE: kept on this device, to play offline.
+    pub downloaded: bool,
+    /// How far its download is, in percent, while it downloads.
+    pub download_percent: Option<u8>,
 }
 
 /// A show found in a directory.
@@ -96,7 +100,7 @@ struct Following {
 
 pub struct PodcastOwner {
     pub(crate) store: Store,
-    client: reqwest::Client,
+    pub(crate) client: reqwest::Client,
     playback: Arc<PlaybackOwner>,
     pub(crate) runtime: tokio::runtime::Handle,
     /// Shows read but not followed (a search result, a shared link), by feed.
@@ -105,6 +109,8 @@ pub struct PodcastOwner {
     changes: tokio::sync::watch::Sender<u64>,
     /// muSE Sync: places and follows shared with your other muSEs.
     pub(crate) sync: crate::podcast_sync::PodcastSync,
+    /// Episodes kept on this device.
+    pub(crate) downloads: crate::podcast_downloads::PodcastDownloads,
 }
 
 impl PodcastOwner {
@@ -139,6 +145,7 @@ impl PodcastOwner {
             previews: Mutex::default(),
             following: Mutex::default(),
             changes: tokio::sync::watch::channel(0).0,
+            downloads: crate::podcast_downloads::PodcastDownloads::new(&folder),
             sync: crate::podcast_sync::PodcastSync::new(folder, source),
         });
         owner.follow_playback();
@@ -250,6 +257,8 @@ impl PodcastOwner {
             artwork_binding: picture(if episode.art.is_empty() { &show.art } else { &episode.art }),
             position_millis: progress.position_ms,
             played: progress.played,
+            downloaded: self.downloads.file(&key).is_some(),
+            download_percent: self.downloads.progress(&key),
             playing,
             key,
         }
@@ -347,7 +356,7 @@ impl PodcastOwner {
         failed
     }
 
-    async fn refresh(&self, feed_url: &str) -> Result<(), String> {
+    async fn refresh(self: &Arc<Self>, feed_url: &str) -> Result<(), String> {
         let (show, episodes) = podcasts::feed::fetch(&self.client, feed_url)
             .await
             .map_err(|error| error.to_string())?;
@@ -355,7 +364,14 @@ impl PodcastOwner {
         if !self.store.follows(feed_url) {
             return Ok(());
         }
-        self.store.save_show(show, episodes).map_err(|error| error.to_string())
+        // muSE: the episodes this read found that the show did not list before, newest first.
+        let known: std::collections::HashSet<String> = self.store.episodes(feed_url).iter().map(Episode::key).collect();
+        let fresh: Vec<String> = episodes.iter().map(Episode::key).filter(|key| !known.contains(key)).collect();
+        self.store.save_show(show, episodes).map_err(|error| error.to_string())?;
+        if !known.is_empty() {
+            self.download_new(&fresh);
+        }
+        Ok(())
     }
 
     /// Follows every show an OPML export lists, four at a time.
@@ -407,7 +423,13 @@ impl PodcastOwner {
         let progress = self.store.progress(key).unwrap_or_default();
         let resume = (!progress.played && progress.position_ms > RESUME_LEAD_MILLIS)
             .then(|| u64::try_from(progress.position_ms - RESUME_LEAD_MILLIS).unwrap_or(0));
-        let media_uri = library::podcast_media_uri(&episode.audio_url, key);
+        // muSE: a kept episode plays from its file.
+        let audio = self
+            .downloads
+            .file(key)
+            .and_then(|file| url::Url::from_file_path(file).ok())
+            .map_or_else(|| episode.audio_url.clone(), String::from);
+        let media_uri = library::podcast_media_uri(&audio, key);
         {
             let mut following = lock(&self.following);
             following.resume = resume.map(|at| (key.to_owned(), at));
@@ -438,12 +460,16 @@ impl PodcastOwner {
 
     pub fn set_played(self: &Arc<Self>, key: &str, played: bool) -> Result<(), String> {
         self.store.set_played(key, played).map_err(|error| error.to_string())?;
+        // muSE: marked played while not playing, its download may go now.
+        if played && lock(&self.following).key.as_deref() != Some(key) {
+            self.delete_if_played(key);
+        }
         self.sync_progress_changed(key, true);
         self.changed();
         Ok(())
     }
 
-    fn find(&self, key: &str) -> Option<(Podcast, Episode)> {
+    pub(crate) fn find(&self, key: &str) -> Option<(Podcast, Episode)> {
         let feed = podcasts::feed_of(key);
         if let (Some(show), Some(episode)) = (self.store.show(feed), self.store.episode(key)) {
             return Some((show, episode));
@@ -511,15 +537,18 @@ impl PodcastOwner {
         });
         let mut save = Vec::new();
         let mut seek = None;
+        // muSE: the episode playback just moved on from, whose download may go if it was played.
+        let mut moved_on = None;
         {
             let mut following = lock(&self.following);
             let changed_episode = following.key.as_deref() != current.as_ref().map(|(key, _)| key.as_str());
             if changed_episode {
                 // The previous episode stopped or another took its place: keep its place.
-                if let Some(previous) = following.key.take()
-                    && following.position > 0
-                {
-                    save.push((previous, following.position, following.duration, true));
+                if let Some(previous) = following.key.take() {
+                    moved_on = Some(previous.clone());
+                    if following.position > 0 {
+                        save.push((previous, following.position, following.duration, true));
+                    }
                 }
                 following.saved_at = 0;
                 following.position = 0;
@@ -573,6 +602,9 @@ impl PodcastOwner {
                 }
                 Err(error) => warn!(%error, "could not save the podcast position"),
             }
+        }
+        if let Some(previous) = moved_on {
+            self.delete_if_played(&previous);
         }
         if redraw {
             self.changed();

@@ -181,6 +181,7 @@ internal fun PodcastsContent(model: RufinConnection, player: PlayerConnection, s
             item { SectionHeading(translate("Latest episodes")) }
             items(latest, key = { "l" + it.key }) { EpisodeRow(model, bridge, player, it, withShow = true) }
         }
+        item { Box(Modifier.padding(horizontal = 16.dp)) { DownloadsSection(bridge, version) } }
         item { Box(Modifier.padding(horizontal = 16.dp)) { SyncRow(model, bridge, syncStatus) } }
     }
 }
@@ -343,6 +344,10 @@ private fun EpisodeRow(model: RufinConnection, bridge: AndroidPodcasts, player: 
                     LinearProgressIndicator({ (episode.positionMillis.toFloat() / episode.durationMillis).coerceIn(0f, 1f) },
                         Modifier.fillMaxWidth().padding(top = 4.dp), drawStopIndicator = {})
             }
+            val percent = episode.downloadPercent
+            if (percent != null) CircularProgressIndicator({ percent.toInt() / 100f }, Modifier.size(20.dp), strokeWidth = 2.dp)
+            else if (episode.downloaded) RufinIcon("rufin-download-symbolic", translate("Downloaded"), Modifier.size(20.dp),
+                MaterialTheme.colorScheme.primary)
             if (episode.played) RufinIcon("rufin-object-select-symbolic", translate("Played"), Modifier.size(20.dp),
                 MaterialTheme.colorScheme.primary)
         }
@@ -358,6 +363,10 @@ private fun EpisodeMenu(model: RufinConnection, bridge: AndroidPodcasts, episode
         DropdownMenuItem(text = { Text(translate("Play")) }, onClick = { onDismiss(); model.runAction { bridge.play(episode.key) } })
         DropdownMenuItem(text = { Text(translate(if (episode.played) "Mark as unplayed" else "Mark as played")) },
             onClick = { onDismiss(); model.runAction { bridge.setPlayed(episode.key, !episode.played) } })
+        if (episode.downloaded) DropdownMenuItem(text = { Text(translate("Remove download")) },
+            onClick = { onDismiss(); bridge.removeDownload(episode.key) })
+        else if (episode.downloadPercent == null) DropdownMenuItem(text = { Text(translate("Download")) },
+            onClick = { onDismiss(); model.runAction { bridge.download(episode.key) } })
         bridge.episodeLink(episode.key)?.let { link ->
             DropdownMenuItem(text = { Text(translate("Share")) }, onClick = { onDismiss(); share(context, episode.title, link) })
         }
@@ -461,5 +470,43 @@ private fun SyncRow(model: RufinConnection, bridge: AndroidPodcasts, status: app
             RufinIcon("rufin-view-refresh-symbolic", translate("Sync now"))
         }
         Switch(status.enabled, { bridge.setSyncEnabled(it) })
+    }
+}
+
+/** muSE: Downloads: Download new episodes, Delete played downloads, where they go (the phone, or the SD card
+ *  when there is one: the app's own folder on it, which needs no permission), and what is kept. */
+@Composable
+private fun DownloadsSection(bridge: AndroidPodcasts, version: Long) {
+    val context = LocalContext.current
+    val settings = remember(version) { bridge.downloadSettings() }
+    val usage = remember(version) { bridge.downloadUsage() }
+    // The app's own folders: the first is the phone's; any after it are on removable storage.
+    val sdCard = remember { context.getExternalFilesDirs(null).drop(1).firstOrNull { it != null }?.resolve("podcasts") }
+    Column(Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(translate("Downloads"), style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(translate("Download new episodes"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(settings.downloadNew, { bridge.setDownloadSettings(settings.copy(downloadNew = it)) })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(translate("Delete played downloads"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(settings.deletePlayed, { bridge.setDownloadSettings(settings.copy(deletePlayed = it)) })
+        }
+        if (sdCard != null) Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(translate("Keep on"), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            FilterChip(settings.folder.isEmpty(), { bridge.setDownloadSettings(settings.copy(folder = "")) },
+                label = { Text(translate("Phone")) })
+            FilterChip(settings.folder == sdCard.path, { bridge.setDownloadSettings(settings.copy(folder = sdCard.path)) },
+                label = { Text(translate("SD card")) })
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val size = if (usage.bytes >= 1_000_000_000uL) "%.1f GB".format(usage.bytes.toDouble() / 1e9)
+                else "${usage.bytes / 1_000_000uL} MB"
+            Text("${usage.episodes} ${translate("episodes kept")} · $size", Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (usage.episodes > 0u) TextButton({ bridge.removeAllDownloads() }) {
+                Text(translate("Remove all"), color = MaterialTheme.colorScheme.error)
+            }
+        }
     }
 }

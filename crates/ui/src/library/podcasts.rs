@@ -141,6 +141,11 @@ fn episode_facts(episode: &EpisodeView) -> String {
     if episode.played {
         facts.push(tr("Played"));
     }
+    if let Some(percent) = episode.download_percent {
+        facts.push(format!("{} {percent}%", tr("Downloading")));
+    } else if episode.downloaded {
+        facts.push(tr("Downloaded"));
+    }
     facts.join(" · ")
 }
 
@@ -214,6 +219,26 @@ fn episode_row(shell: &Rc<Shell>, episode: &EpisodeView, with_show: bool) -> gtk
         }
     });
     inner.append(&played);
+
+    // muSE: Download to keep it, Remove download once kept.
+    let (icon, tip) = if episode.downloaded {
+        ("rufin-user-trash-symbolic", tr("Remove download"))
+    } else {
+        ("rufin-download-symbolic", tr("Download"))
+    };
+    let download = icon_button(icon, &tip);
+    download.set_sensitive(episode.download_percent.is_none());
+    let (key, kept, weak) = (episode.key.clone(), episode.downloaded, Rc::downgrade(shell));
+    download.connect_clicked(move |_| {
+        let Some(shell) = weak.upgrade() else { return };
+        let owner = podcasts(&shell);
+        if kept {
+            owner.remove_download(&key);
+        } else if let Err(error) = owner.download(&key) {
+            shell.control_feedback.show_feedback_toast(error);
+        }
+    });
+    inner.append(&download);
 
     let share = icon_button("rufin-share-symbolic", &tr("Copy link"));
     let (key, weak) = (episode.key.clone(), Rc::downgrade(shell));
@@ -331,6 +356,7 @@ impl PodcastPage for PodcastsPage {
                 .description(tr("Search for a show above, paste a feed address, or import an OPML file from another podcast app."))
                 .build();
             self.sections.append(&empty);
+            self.sections.append(&downloads_section(&shell));
             self.sections.append(&sync_row(&shell));
             return;
         }
@@ -359,6 +385,7 @@ impl PodcastPage for PodcastsPage {
         }
         self.sections.append(&grid);
         self.sections.append(&sync_row(&shell));
+        self.sections.append(&downloads_section(&shell));
     }
 }
 
@@ -811,4 +838,90 @@ impl CatalogUi {
         let kept = Rc::clone(&page);
         MountedRoute::new(scrolled(&content), Rc::new(move || kept.render()))
     }
+}
+
+/// muSE: Downloads: where episodes are kept, Download new episodes, Delete played downloads, and
+/// what is kept, with Remove all.
+fn downloads_section(shell: &Rc<Shell>) -> gtk::Widget {
+    let owner = podcasts(shell);
+    let settings = owner.download_settings();
+    let usage = owner.download_usage();
+    let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    section.set_margin_top(18);
+    section.append(&label(&tr("Downloads"), &["heading"]));
+
+    let switch_row = |title: &str, active: bool, set: fn(&mut rufin_core::podcast_downloads::DownloadSettings, bool)| {
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let name = label(title, &[]);
+        name.set_hexpand(true);
+        row.append(&name);
+        let switch = gtk::Switch::new();
+        switch.set_valign(gtk::Align::Center);
+        switch.set_active(active);
+        switch.update_property(&[gtk::accessible::Property::Label(title)]);
+        let weak = Rc::downgrade(shell);
+        switch.connect_active_notify(move |switch| {
+            if let Some(shell) = weak.upgrade() {
+                let owner = podcasts(&shell);
+                let mut settings = owner.download_settings();
+                set(&mut settings, switch.is_active());
+                owner.set_download_settings(settings);
+            }
+        });
+        row.append(&switch);
+        row
+    };
+    section.append(&switch_row(&tr("Download new episodes of the shows you follow"), settings.download_new, |s, on| s.download_new = on));
+    section.append(&switch_row(&tr("Delete played downloads"), settings.delete_played, |s, on| s.delete_played = on));
+
+    // Where they go.
+    let folder_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let shown = if settings.folder.is_empty() { tr("muSE's own folder") } else { settings.folder.clone() };
+    let folder = label(&format!("{}: {shown}", tr("Folder")), &["dim-label"]);
+    folder.set_hexpand(true);
+    folder.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    folder.set_wrap(false);
+    folder_row.append(&folder);
+    let change = gtk::Button::with_label(&tr("Change folder…"));
+    change.set_valign(gtk::Align::Center);
+    let weak = Rc::downgrade(shell);
+    change.connect_clicked(move |_| {
+        let Some(shell) = weak.upgrade() else { return };
+        glib::spawn_future_local(async move {
+            let dialog = gtk::FileDialog::builder().title(tr("Where to keep podcast episodes")).build();
+            let Ok(chosen) = dialog.select_folder_future(Some(&shell.chrome.window)).await else { return };
+            let Some(path) = chosen.path() else { return };
+            let owner = podcasts(&shell);
+            let mut settings = owner.download_settings();
+            settings.folder = path.to_string_lossy().into_owned();
+            owner.set_download_settings(settings);
+        });
+    });
+    folder_row.append(&change);
+    section.append(&folder_row);
+
+    // What is kept.
+    let usage_row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let size = if usage.bytes >= 1_000_000_000 {
+        format!("{:.1} GB", usage.bytes as f64 / 1e9)
+    } else {
+        format!("{} MB", usage.bytes / 1_000_000)
+    };
+    let kept = label(&format!("{} {} · {size}", usage.episodes, tr("episodes kept")), &["dim-label"]);
+    kept.set_hexpand(true);
+    usage_row.append(&kept);
+    if usage.episodes > 0 {
+        let remove = gtk::Button::with_label(&tr("Remove all"));
+        remove.add_css_class("destructive-action");
+        remove.set_valign(gtk::Align::Center);
+        let weak = Rc::downgrade(shell);
+        remove.connect_clicked(move |_| {
+            if let Some(shell) = weak.upgrade() {
+                podcasts(&shell).remove_all_downloads();
+            }
+        });
+        usage_row.append(&remove);
+    }
+    section.append(&usage_row);
+    section.upcast()
 }

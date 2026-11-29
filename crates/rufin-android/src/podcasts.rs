@@ -6,6 +6,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use rufin_core::podcasts::{EpisodeView, FoundShow, Imported, PodcastOwner, ShowView};
+use rufin_core::podcast_downloads::{DownloadSettings, DownloadUsage};
 use rufin_core::podcast_sync::{Handoff, SyncStatus};
 use rufin_core::runtime::ProductHandles;
 
@@ -121,6 +122,36 @@ impl AndroidPodcasts {
     /// The count of changes now, for a page reading for the first time.
     pub fn change_count(&self) -> u64 {
         *self.owner.changes().borrow()
+    }
+
+    // --- downloads -----------------------------------------------------------------------------
+
+    /// Downloads an episode to keep; it plays from the file once there.
+    pub fn download(&self, key: String) -> Result<(), AndroidError> {
+        let _guard = self.runtime.enter();
+        self.owner.download(&key).map_err(error)
+    }
+
+    pub fn remove_download(&self, key: String) {
+        self.owner.remove_download(&key);
+    }
+
+    pub fn remove_all_downloads(&self) {
+        self.owner.remove_all_downloads();
+    }
+
+    pub fn download_settings(&self) -> DownloadSettings {
+        self.owner.download_settings()
+    }
+
+    /// Saves Settings' choices; `folder` is a path of the app's own storage on the phone or the
+    /// SD card, which Kotlin offers.
+    pub fn set_download_settings(&self, settings: DownloadSettings) {
+        self.owner.set_download_settings(settings);
+    }
+
+    pub fn download_usage(&self) -> DownloadUsage {
+        self.owner.download_usage()
     }
 
     // --- muSE Sync ---------------------------------------------------------------------------
