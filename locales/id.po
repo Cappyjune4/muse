@@ -866,6 +866,9 @@ msgstr "Bearer token"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 #, fuzzy
 msgid "Bit depth"
 msgstr "Bit depth"
@@ -1152,6 +1155,11 @@ msgstr "Kolom"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Gabungkan lirik dan visualisasi"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Pita kustom"
 
 msgid "Comment text"
 msgstr "Teks komentar"
@@ -2775,6 +2783,16 @@ msgstr "Penyamaan volume"
 msgid "Low shelf"
 msgstr "Shelf rendah"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Perluas lirik dan visualisasi"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Perluas lirik dan visualisasi"
+
 msgid "Lyrics background opacity"
 msgstr "Opasitas latar belakang lirik"
 
@@ -4220,6 +4238,9 @@ msgstr "Rufin butuh akses lokal ke {path}"
 msgid "Rule actions"
 msgstr "Tindakan aturan"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4329,6 +4350,11 @@ msgstr "Cari Lirik"
 msgid "Search MusicBrainz"
 msgstr "Cari MusicBrainz"
 
+#, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "Cari stasiun"
+
 msgid "Search artwork"
 msgstr "Cari sampul"
 
@@ -4337,6 +4363,11 @@ msgstr "Cari dengan AcoustID"
 
 msgid "Search current folder"
 msgstr "Cari di folder ini"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "Tidak ada hasil untuk \"{query}\""
 
 msgid "Search genres"
 msgstr "Cari genre"
@@ -5268,6 +5299,9 @@ msgid "Unavailable output"
 msgstr ""
 
 msgid "Unavailable"
+msgstr ""
+
+msgid "Under the cover"
 msgstr ""
 
 msgid "Undo"

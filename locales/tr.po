@@ -831,6 +831,9 @@ msgstr "Bearer token"
 msgid "Behavior"
 msgstr "Davranış"
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "Bit derinliği"
 
@@ -1111,6 +1114,11 @@ msgstr "Sütunlar"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Şarkı sözleri ve görselleştiriciyi birleştir"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Özel bantlar"
 
 msgid "Comment text"
 msgstr "Yorum metni"
@@ -2632,6 +2640,16 @@ msgstr "Ses yüksekliği normalleştirme"
 msgid "Low shelf"
 msgstr "Düşük raf"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Şarkı sözlerini ve görselleştiriciyi genişlet"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Şarkı sözlerini ve görselleştiriciyi genişlet"
+
 msgid "Lyrics background opacity"
 msgstr "Şarkı sözü arka planı opaklığı"
 
@@ -4025,6 +4043,9 @@ msgstr "Rufin'in {path} için yerel erişime ihtiyacı var"
 msgid "Rule actions"
 msgstr "Kural eylemleri"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4133,6 +4154,11 @@ msgstr "Şarkı Sözlerini Ara"
 msgid "Search MusicBrainz"
 msgstr "MusicBrainz'de Ara"
 
+#, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "İstasyonlarda ara"
+
 msgid "Search artwork"
 msgstr "Kapak görseli ara"
 
@@ -4141,6 +4167,11 @@ msgstr "AcoustID ile ara"
 
 msgid "Search current folder"
 msgstr "Geçerli klasörde ara"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "\"{query}\" için sonuç yok"
 
 msgid "Search genres"
 msgstr "Türleri ara"
@@ -5080,6 +5111,9 @@ msgstr "Kullanılamıyor"
 
 msgid "Unavailable"
 msgstr "Kullanılamıyor"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Geri al"

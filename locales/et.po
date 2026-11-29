@@ -824,6 +824,9 @@ msgstr "Esitaja tunnusluba (Bearer token)"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "Bitisügavus"
 
@@ -1106,6 +1109,11 @@ msgstr "Veerud"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Kombineeri laulusõnad visualiseerijaga"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "Sinu lisatud sagedusribad"
 
 msgid "Comment text"
 msgstr "Kommentaari tekst"
@@ -2666,6 +2674,16 @@ msgstr "Helivaljuse normaliseerimine"
 msgid "Low shelf"
 msgstr "Madalate sageduste filter"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Laienda laulusõnu ja visualiseerijat"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Laienda laulusõnu ja visualiseerijat"
+
 msgid "Lyrics background opacity"
 msgstr "Laulusõnade tausta läbipaistmatus"
 
@@ -4121,6 +4139,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr "Toiminguid reeglite alusel"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4229,6 +4250,11 @@ msgstr "Otsi laulusõnu"
 msgid "Search MusicBrainz"
 msgstr "Otsi MusicBrainzist"
 
+#, fuzzy
+#| msgid "Search Again"
+msgid "Search and commands"
+msgstr "Otsi uuesti"
+
 msgid "Search artwork"
 msgstr "Otsi kaanepilte"
 
@@ -4237,6 +4263,11 @@ msgstr "Otsi AcoustID alusel"
 
 msgid "Search current folder"
 msgstr "Otsi sellest kaustas"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "„{query}“ päringule pole vastuseid"
 
 msgid "Search genres"
 msgstr "Otsi žanre"
@@ -5227,6 +5258,9 @@ msgstr "Pole saadaval"
 
 msgid "Unavailable"
 msgstr "Pole saadaval"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Võta tegevus tagasi"

@@ -751,6 +751,9 @@ msgstr "Bearer 令牌"
 msgid "Behavior"
 msgstr "行为"
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr "位深"
 
@@ -1024,6 +1027,11 @@ msgstr "列"
 
 msgid "Combine lyrics and visualizer"
 msgstr "合并歌词与频谱"
+
+#, fuzzy
+#| msgid "Custom bands"
+msgid "Commands"
+msgstr "自定义频段"
 
 msgid "Comment text"
 msgstr "注释文本"
@@ -2507,6 +2515,16 @@ msgstr "响度标准化"
 msgid "Low shelf"
 msgstr "低频搁架"
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "展开歌词和频谱"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "展开歌词和频谱"
+
 msgid "Lyrics background opacity"
 msgstr "歌词背景不透明度"
 
@@ -3867,6 +3885,9 @@ msgstr "Rufin 需要本地路径 {path} 的访问权限"
 msgid "Rule actions"
 msgstr "规则操作"
 
+msgid "Run"
+msgstr ""
+
 msgid "Running in the background"
 msgstr "后台运行中"
 
@@ -3970,6 +3991,11 @@ msgstr "搜索歌词"
 msgid "Search MusicBrainz"
 msgstr "搜索 MusicBrainz"
 
+#, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "搜索电台"
+
 msgid "Search artwork"
 msgstr "搜索封面"
 
@@ -3978,6 +4004,11 @@ msgstr "通过 AcoustID 搜索"
 
 msgid "Search current folder"
 msgstr "搜索当前文件夹"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "未找到与 “{query}” 相关的结果"
 
 msgid "Search genres"
 msgstr "搜索流派"
@@ -4858,6 +4889,9 @@ msgstr "输出不可用"
 
 msgid "Unavailable"
 msgstr "不可用"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "撤销"

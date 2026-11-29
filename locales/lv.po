@@ -890,6 +890,9 @@ msgstr "Nesēja žetons"
 msgid "Behavior"
 msgstr ""
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr ""
 
@@ -1239,6 +1242,11 @@ msgstr "Kolonnas"
 #| msgid "Expand lyrics and visualizer"
 msgid "Combine lyrics and visualizer"
 msgstr "Atvērt tekstus un vizualizāciju"
+
+#, fuzzy
+#| msgid "Custom"
+msgid "Commands"
+msgstr "Pielāgots"
 
 msgid "Comment text"
 msgstr "Komentāra teksts"
@@ -3035,6 +3043,16 @@ msgstr "Skaļuma normalizācija"
 msgid "Low shelf"
 msgstr ""
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Atvērt tekstus un vizualizāciju"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Atvērt tekstus un vizualizāciju"
+
 msgid "Lyrics background opacity"
 msgstr "Tekstu fona caurspīdīgums"
 
@@ -4625,6 +4643,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr "Noteikumu darbības"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4745,6 +4766,11 @@ msgid "Search MusicBrainz"
 msgstr "MusicBrainz"
 
 #, fuzzy
+#| msgid "Search Again"
+msgid "Search and commands"
+msgstr "Meklēt vēlreiz"
+
+#, fuzzy
 #| msgid "Show artwork"
 msgid "Search artwork"
 msgstr "Rādīt albuma vāciņu"
@@ -4756,6 +4782,11 @@ msgstr "Meklēt tekstus"
 
 msgid "Search current folder"
 msgstr "Meklēt pašreizējā mapē"
+
+#, fuzzy
+#| msgid "Search queue"
+msgid "Search for \"{query}\""
+msgstr "Meklēt rindā"
 
 msgid "Search genres"
 msgstr "Meklēt žanrus"
@@ -5837,6 +5868,9 @@ msgstr "Albums nav pieejams"
 #| msgid "Album unavailable"
 msgid "Unavailable"
 msgstr "Albums nav pieejams"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Atcelt"

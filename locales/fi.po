@@ -803,6 +803,9 @@ msgstr "Bearer-poletti"
 msgid "Behavior"
 msgstr "Toiminta"
 
+msgid "Beside the cover"
+msgstr ""
+
 msgid "Bit depth"
 msgstr ""
 
@@ -1115,6 +1118,11 @@ msgstr "Sarakkeet"
 
 msgid "Combine lyrics and visualizer"
 msgstr "Yhdistä sanoitukset ja visualisointi"
+
+#, fuzzy
+#| msgid "Custom"
+msgid "Commands"
+msgstr "Mukautettu"
 
 msgid "Comment text"
 msgstr "Kommenttiteksti"
@@ -2734,6 +2742,16 @@ msgstr ""
 msgid "Low shelf"
 msgstr ""
 
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer under the cover"
+msgstr "Laajenna sanoitukset ja visualisointi"
+
+#, fuzzy
+#| msgid "Expand lyrics and visualizer"
+msgid "Lyrics and visualizer"
+msgstr "Laajenna sanoitukset ja visualisointi"
+
 msgid "Lyrics background opacity"
 msgstr ""
 
@@ -4256,6 +4274,9 @@ msgstr ""
 msgid "Rule actions"
 msgstr "Säännön toiminnot"
 
+msgid "Run"
+msgstr ""
+
 #, fuzzy
 #| msgid "Dynamic background"
 msgid "Running in the background"
@@ -4379,6 +4400,11 @@ msgid "Search MusicBrainz"
 msgstr "MusicBrainz"
 
 #, fuzzy
+#| msgid "Search stations"
+msgid "Search and commands"
+msgstr "Hae asemia"
+
+#, fuzzy
 #| msgid "Show artwork"
 msgid "Search artwork"
 msgstr "Näytä kuvitus"
@@ -4390,6 +4416,11 @@ msgstr "Hae sanoituksia"
 
 msgid "Search current folder"
 msgstr "Hae nykyisestä kansiosta"
+
+#, fuzzy
+#| msgid "No results for \"{query}\""
+msgid "Search for \"{query}\""
+msgstr "Ei tuloksia haulla \"{query}\""
 
 #, fuzzy
 #| msgid "Search Again"
@@ -5423,6 +5454,9 @@ msgstr "Haku ei ole saatavilla"
 #| msgid "Search is unavailable"
 msgid "Unavailable"
 msgstr "Haku ei ole saatavilla"
+
+msgid "Under the cover"
+msgstr ""
 
 msgid "Undo"
 msgstr "Kumoa"
